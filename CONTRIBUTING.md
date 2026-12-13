@@ -124,6 +124,8 @@ Then, run the app:
 $ pnpm mobile start
 ```
 
+> **Note:** `APP_ENV` is baked into the bundle at build time and Metro caches it. If you change `APP_ENV` and rebuild (for example `APP_ENV=staging pnpm mobile web:build`), the output may still point at the old API (such as `localhost:3000`). Add `--clear` to the build command when you switch environments.
+
 > **Note:** During development, you can bypass the phone number verification step by entering any fake/random OTP code when prompted.
 
 #### Feature flags in development
@@ -170,6 +172,19 @@ $ pnpm e2e test    # seed + run every flow
 For iOS: `pnpm e2e start:ios`, then `pnpm e2e test:ios`.
 
 See [e2e/README.md](e2e/README.md) for the one-time setup and how to write flows.
+
+### Deployments
+
+Every push to `v2` that touches the mobile app deploys the web app to the **staging** Cloudflare Pages project (`.github/workflows/deploy-web.yml`). You can also run it by hand from **Actions → Web Deploy (Cloudflare Pages)**.
+
+It needs these settings (GitHub → Settings → Secrets and variables → Actions):
+
+| Where | Name |
+| --- | --- |
+| Repo secret | `EXPO_PUBLIC_POSTHOG_API_KEY` |
+| Repo variable | `CLOUDFLARE_ACCOUNT_ID` (shared by all environments) |
+| `staging` environment secret | `CLOUDFLARE_API_TOKEN` (with Cloudflare Pages edit access) |
+| `staging` environment variable | `CLOUDFLARE_PAGES_PROJECT` (the Pages project name) |
 
 ### Sending a pull request
 

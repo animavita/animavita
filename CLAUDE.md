@@ -48,6 +48,8 @@ Seeded accounts: `owner@email.com` and `adopter@email.com`, both `Password123`, 
 
 `apps/mobile/.env` defaults to `APP_ENV=staging`, which points at the hosted staging backend. Set `APP_ENV=dev` to use your local one.
 
+`APP_ENV` is baked into the bundle at build time, and Metro caches it. If you change `APP_ENV` and rebuild (`pnpm mobile web:build`), the output can still point at the old API (e.g. `localhost:3000`). Add `--clear` to the build when switching environments.
+
 Two things that will waste your time if you don't know them:
 
 - After changing dependencies you must rebuild the container and drop the volume: `docker-compose up --build --force-recreate -V`. `node_modules` lives in an anonymous volume, so a plain restart keeps the stale deps.

@@ -1,0 +1,47 @@
+name: Web Deploy (Cloudflare Pages)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - v2
+    paths:
+      - apps/mobile/**
+      - shared/**
+      - patches/**
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
+      - .github/workflows/deploy-web.yml
+
+# Never run two deploys at once, and never cancel one that is already uploading.
+concurrency:
+  group: deploy-web
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    # Gives the job the settings stored in the `staging` environment
+    environment: staging
+    permissions:
+      contents: read
+    steps:
+      - name: 🏗 Setup repository
+        uses: actions/checkout@v4
+
+      - name: 🏗 Setup monorepo
+        uses: ./.github/actions/setup-monorepo
+
+      # APP_ENV is baked into the bundle, so --clear stops Metro from reusing an old cache.
+      - name: 📦 Build web app
+        run: pnpm mobile web:build --clear
+        env:
+          APP_ENV: staging
+          EXPO_PUBLIC_POSTHOG_API_KEY: ${{ secrets.EXPO_PUBLIC_POSTHOG_API_KEY }}
+
+      - name: 🚀 Deploy to Cloudflare Pages
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy apps/mobile/dist --project-name=${{ vars.CLOUDFLARE_PAGES_PROJECT }}
