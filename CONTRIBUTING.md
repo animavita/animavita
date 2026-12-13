@@ -124,6 +124,8 @@ Then, run the app:
 $ pnpm mobile start
 ```
 
+> **Note:** `APP_ENV` is baked into the bundle at build time and Metro caches it. If you change `APP_ENV` and rebuild (for example `APP_ENV=staging pnpm mobile web:build`), the output may still point at the old API (such as `localhost:3000`). Add `--clear` to the build command when you switch environments.
+
 > **Note:** During development, you can bypass the phone number verification step by entering any fake/random OTP code when prompted.
 
 #### Feature flags in development
