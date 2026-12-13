@@ -39,9 +39,13 @@ jobs:
           APP_ENV: staging
           EXPO_PUBLIC_POSTHOG_API_KEY: ${{ secrets.EXPO_PUBLIC_POSTHOG_API_KEY }}
 
+      # Not cloudflare/wrangler-action: it runs `pnpm add wrangler` at the workspace root, which pnpm refuses.
+      # `pnpm dlx` runs wrangler from a temporary folder and leaves the workspace alone.
       - name: 🚀 Deploy to Cloudflare Pages
-        uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy apps/mobile/dist --project-name=${{ vars.CLOUDFLARE_PAGES_PROJECT }}
+        run: >-
+          pnpm dlx --allow-build=esbuild --allow-build=workerd wrangler@4.168.0
+          pages deploy apps/mobile/dist --project-name="$CLOUDFLARE_PAGES_PROJECT"
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_PAGES_PROJECT: ${{ vars.CLOUDFLARE_PAGES_PROJECT }}
