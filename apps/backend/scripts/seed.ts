@@ -4,6 +4,7 @@ import { getModelToken } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { MongoUser } from '../src/infra/mongo/schemas/user.schema';
 import { MongoPet } from '../src/infra/mongo/schemas/pet.schema';
+import { TERMS_VERSION } from '../src/core/domain/user/terms';
 import { hash } from 'argon2';
 import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { readdir, readFile } from 'fs/promises';
@@ -122,7 +123,9 @@ async function uploadSeedPhotos(): Promise<Record<string, string>> {
   // Same public host the app gets for uploads (see S3StorageProvider)
   const publicEndpoint = endpoint.replace('//localstack:', '//localhost:');
 
-  const files = (await readdir(PHOTOS_DIR)).filter((file) => file.endsWith('.jpg'));
+  const files = (await readdir(PHOTOS_DIR)).filter((file) =>
+    file.endsWith('.jpg'),
+  );
   const entries = await Promise.all(
     files.map(async (file) => {
       const key = `seed/${file}`;
@@ -188,6 +191,8 @@ async function seed() {
         ],
       },
       photoUri: SEED_ACCOUNTS.owner.photoUri,
+      termsAcceptedAt: new Date(),
+      termsVersion: TERMS_VERSION,
     });
     console.log(`   ✅ Owner created (ID: ${owner._id})\n`);
 
@@ -206,6 +211,8 @@ async function seed() {
         ],
       },
       photoUri: SEED_ACCOUNTS.adopter.photoUri,
+      termsAcceptedAt: new Date(),
+      termsVersion: TERMS_VERSION,
     });
     console.log(`   ✅ Adopter created (ID: ${adopter._id})\n`);
 

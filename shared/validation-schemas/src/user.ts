@@ -12,4 +12,5 @@ export const userValidationSchema = Joi.object({
   password: Joi.string(),
   location: coordinates,
   photoUri: Joi.string(),
+  acceptedTerms: Joi.boolean(),
 });

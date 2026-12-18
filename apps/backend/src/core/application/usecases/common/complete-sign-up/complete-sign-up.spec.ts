@@ -8,6 +8,10 @@ import { UserService } from '../../../../../user/user.service';
 import CompleteSignUp from './complete-sign-up';
 import { userFactory } from '../../../../../../test/factories/user';
 import { UserRoles } from '../../../../domain/role/role';
+import { TERMS_VERSION } from '../../../../domain/user/terms';
+import UserRepository, {
+  USER_REPOSITORY,
+} from '../../../repositories/user.repository';
 
 const testUser = userFactory.build();
 
@@ -15,6 +19,7 @@ describe('CompleteSignUp', () => {
   let app: INestApplication;
   let completeSignUp: CompleteSignUp;
   let userService: UserService;
+  let userRepository: UserRepository;
 
   beforeEach(async () => {
     const fixture: TestingModule = await Test.createTestingModule({
@@ -25,6 +30,7 @@ describe('CompleteSignUp', () => {
     app = fixture.createNestApplication();
     userService = fixture.get<UserService>(UserService);
     completeSignUp = fixture.get<CompleteSignUp>(CompleteSignUp);
+    userRepository = fixture.get<UserRepository>(USER_REPOSITORY);
 
     await app.init();
   });
@@ -129,6 +135,20 @@ describe('CompleteSignUp', () => {
       expect(result.location).toEqual(input.location);
       expect(result.role).toBe(UserRoles.Owner);
       expect(result.phoneNumber).toBe('+1234567890');
+    });
+  });
+
+  describe('when the user accepted the terms at sign up', () => {
+    it('keeps when and which version on the user', async () => {
+      const termsAcceptedAt = '2026-12-18T10:00:00.000Z';
+      const createdUser = await userService.create(
+        userFactory.build({ termsAcceptedAt, termsVersion: TERMS_VERSION }),
+      );
+
+      const user = await userRepository.getById(createdUser.id);
+
+      expect(user.termsAcceptedAt).toEqual(new Date(termsAcceptedAt));
+      expect(user.termsVersion).toBe(TERMS_VERSION);
     });
   });
 

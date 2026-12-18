@@ -14,6 +14,8 @@ export interface Attributes {
   photoUri?: string;
   role?: UserRole;
   location?: Location;
+  termsAcceptedAt?: Date;
+  termsVersion?: string;
 }
 
 export class User {
@@ -25,6 +27,8 @@ export class User {
   private _phoneNumber?: UserPhoneNumber;
   private _photoUri?: string;
   private _location?: Location;
+  private _termsAcceptedAt?: Date;
+  private _termsVersion?: string;
 
   private constructor(attributes: Attributes) {
     this.id = attributes.id;
@@ -33,6 +37,8 @@ export class User {
     this._hashedPassword = attributes.password;
     this._phoneNumber = attributes.phoneNumber;
     this._photoUri = attributes.photoUri;
+    this._termsAcceptedAt = attributes.termsAcceptedAt;
+    this._termsVersion = attributes.termsVersion;
 
     if (attributes.role) {
       this._role = attributes.role;
@@ -61,6 +67,14 @@ export class User {
 
   get location() {
     return this._location?.getValue();
+  }
+
+  get termsAcceptedAt() {
+    return this._termsAcceptedAt;
+  }
+
+  get termsVersion() {
+    return this._termsVersion;
   }
 
   get role() {

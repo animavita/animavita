@@ -1,9 +1,19 @@
-import { ForbiddenException, Inject, Injectable } from '@nestjs/common';
+import {
+  ForbiddenException,
+  Inject,
+  Injectable,
+  UnprocessableEntityException,
+} from '@nestjs/common';
 
 import { hash, verify } from 'argon2';
 
 import { UserService } from '../user/user.service';
-import { CreateUserRequest, CredentialsType } from '@animavita/types';
+import {
+  CreateUserRequest,
+  CredentialsType,
+  SignUpRequest,
+} from '@animavita/types';
+import { TERMS_VERSION } from '../core/domain/user/terms';
 import {
   TOKEN_SERVICE,
   TokenService,
@@ -21,10 +31,19 @@ export class AuthService {
     private readonly sessionRepository: UserSessionRepository,
   ) {}
 
-  async signUp(user: CreateUserRequest) {
+  async signUp({
+    acceptedTerms,
+    ...user
+  }: CreateUserRequest & Pick<SignUpRequest, 'acceptedTerms'>) {
+    if (acceptedTerms !== true) {
+      throw new UnprocessableEntityException('The terms must be accepted');
+    }
+
     return this.userService.create({
       ...user,
       password: await hash(user.password),
+      termsAcceptedAt: new Date().toISOString(),
+      termsVersion: TERMS_VERSION,
     });
   }
 

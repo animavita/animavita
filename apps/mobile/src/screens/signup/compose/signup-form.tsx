@@ -1,12 +1,13 @@
-import { UserType } from '@animavita/types';
+import { SignUpRequest, UserType } from '@animavita/types';
 import { signUpValidationSchema } from '@animavita/validation-schemas';
 import { joiResolver } from '@hookform/resolvers/joi';
-import { Button, FormControl, Stack, useToast } from 'native-base';
-import { FormProvider, useForm, useFormContext } from 'react-hook-form';
-import { KeyboardAvoidingView } from 'react-native';
+import { Button, Checkbox, FormControl, Stack, Text, useToast } from 'native-base';
+import { FormProvider, useController, useForm, useFormContext } from 'react-hook-form';
+import { KeyboardAvoidingView, Linking } from 'react-native';
 
 import AuthHeader from '@/components/auth-header';
 import { RHFInput } from '@/components/react-hook-form/native-base';
+import { LEGAL_URLS } from '@/config/legal-urls';
 import useLocale from '@/hooks/use-locale';
 import useUserRegister from '@/hooks/use-user-register';
 import { useNavigation } from '@/navigation/use-navigation';
@@ -14,8 +15,43 @@ import { useNavigation } from '@/navigation/use-navigation';
 // making location optional since it's gonna be provided in another screen
 const signupSchema = signUpValidationSchema.fork(['location'], (schema) => schema.optional());
 
+type SignUpFormValues = Partial<UserType> & { acceptedTerms?: boolean };
+
 type RegisterUserFormProps = {
-  defaultValues?: Partial<UserType>;
+  defaultValues?: SignUpFormValues;
+};
+
+const AcceptTermsCheckbox = () => {
+  const { t } = useLocale();
+  const { control } = useFormContext();
+  const { field, fieldState } = useController({ control, name: 'acceptedTerms' });
+
+  return (
+    <FormControl isInvalid={fieldState.invalid}>
+      <Checkbox
+        value="acceptedTerms"
+        isChecked={!!field.value}
+        onChange={(isSelected) => field.onChange(isSelected ? true : undefined)}
+        accessibilityLabel={t('SIGN_UP.FORM.ACCEPT_TERMS_LABEL')}
+        testID="signup-form-terms-checkbox"
+        alignItems="flex-start"
+      >
+        <Text fontSize="sm">
+          {t('SIGN_UP.FORM.ACCEPT_TERMS_PREFIX')}{' '}
+          <Text underline onPress={() => Linking.openURL(LEGAL_URLS.terms)}>
+            {t('SIGN_UP.FORM.TERMS_LINK')}
+          </Text>{' '}
+          {t('SIGN_UP.FORM.ACCEPT_TERMS_AND')}{' '}
+          <Text underline onPress={() => Linking.openURL(LEGAL_URLS.privacy)}>
+            {t('SIGN_UP.FORM.PRIVACY_LINK')}
+          </Text>
+        </Text>
+      </Checkbox>
+      <FormControl.ErrorMessage>
+        {t('SIGN_UP.FORM_ERROR_MESSAGES.TERMS_REQUIRED')}
+      </FormControl.ErrorMessage>
+    </FormControl>
+  );
 };
 
 const Form = () => {
@@ -25,7 +61,7 @@ const Form = () => {
   const signupForm = useFormContext();
   const toast = useToast();
 
-  const onConfirm = async (user: UserType) => {
+  const onConfirm = async (user: SignUpRequest) => {
     const isValid = await signupForm.trigger();
 
     if (!isValid) {
@@ -82,12 +118,14 @@ const Form = () => {
         label={t('SIGN_UP.FORM.PASSWORD_INPUT')}
       />
 
+      <AcceptTermsCheckbox />
+
       <FormControl>
         <Button
           marginTop={6}
           width="full"
           onPress={() => {
-            onConfirm(signupForm.getValues() as UserType);
+            onConfirm(signupForm.getValues() as SignUpRequest);
           }}
           isLoading={isRegistering}
         >
@@ -101,7 +139,7 @@ const Form = () => {
 export const SignUpForm = ({ defaultValues }: RegisterUserFormProps) => {
   const { t } = useLocale();
 
-  const signupForm = useForm<Partial<UserType>>({
+  const signupForm = useForm<SignUpFormValues>({
     resolver: joiResolver(signupSchema),
     mode: 'onChange',
     defaultValues,

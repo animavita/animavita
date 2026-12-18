@@ -30,6 +30,12 @@ export class MongoUser {
   photoUri: string;
 
   @Prop()
+  termsAcceptedAt: Date;
+
+  @Prop()
+  termsVersion: string;
+
+  @Prop()
   refreshToken: string;
 }
 

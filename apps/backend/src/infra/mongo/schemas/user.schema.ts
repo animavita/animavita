@@ -24,6 +24,12 @@ export class MongoUser {
 
   @Prop()
   photoUri: string;
+
+  @Prop()
+  termsAcceptedAt: Date;
+
+  @Prop()
+  termsVersion: string;
 }
 
 export type UserDocument = HydratedDocument<MongoUser> & SchemaTimestampsConfig;

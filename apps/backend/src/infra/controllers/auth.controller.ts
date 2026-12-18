@@ -13,6 +13,7 @@ import {
   Coordinates,
   CreateUserRequest,
   SignInRequest,
+  SignUpRequest,
 } from '@animavita/types';
 import { AuthService } from '../../auth/auth.service';
 import { JwtPayload } from '../../auth/strategies/accessToken.strategy';
@@ -34,7 +35,9 @@ export class AuthController {
   ) {}
 
   @Post('signUp')
-  async signUp(@Body() user: CreateUserRequest) {
+  async signUp(
+    @Body() user: CreateUserRequest & Pick<SignUpRequest, 'acceptedTerms'>,
+  ) {
     await this.authService.signUp(user);
     return await this.signIn.execute({
       email: user.email,

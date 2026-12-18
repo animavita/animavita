@@ -1,4 +1,4 @@
-import { Coordinates, UserType } from '@animavita/types';
+import { Coordinates, SignUpRequest, UserType } from '@animavita/types';
 import { useMutation } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 
@@ -19,7 +19,9 @@ const useUserRegister = () => {
     mutationFn: completeSignUp,
   });
 
-  const registerUser = async (user: Pick<UserType, 'name' | 'email' | 'password'>) => {
+  const registerUser = async (
+    user: Pick<SignUpRequest, 'name' | 'email' | 'password' | 'acceptedTerms'>
+  ) => {
     const response = await mutation.mutateAsync(user);
     const credentials = response.data;
 

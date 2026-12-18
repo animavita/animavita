@@ -57,7 +57,10 @@ const createOwnerWithPet = async (
 ) => {
   const ownerData = userFactory.build();
 
-  const { id: ownerId } = await authService.signUp(ownerData);
+  const { id: ownerId } = await authService.signUp({
+    ...ownerData,
+    acceptedTerms: true,
+  });
   await completeSignUp.execute(ownerId, { role: 'owner' });
 
   const { accessToken: ownerToken } = await signInUsecase.execute({
@@ -78,7 +81,10 @@ const createAdopter = async (
 ) => {
   const adopterData = userFactory.build();
 
-  const { id: adopterId } = await authService.signUp(adopterData);
+  const { id: adopterId } = await authService.signUp({
+    ...adopterData,
+    acceptedTerms: true,
+  });
   await completeSignUp.execute(adopterId, { role: 'adopter' });
 
   const { accessToken: adopterToken } = await signInUsecase.execute({

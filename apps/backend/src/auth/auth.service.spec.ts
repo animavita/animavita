@@ -4,6 +4,7 @@ import { JwtModule, JwtService } from '@nestjs/jwt';
 import { Test, TestingModule } from '@nestjs/testing';
 
 import * as argon from 'argon2';
+import { TERMS_VERSION } from '../core/domain/user/terms';
 
 import { userMock } from '../../test/mocks/user';
 import { UserService } from '../user/user.service';
@@ -126,7 +127,32 @@ describe('AuthService', () => {
   describe('signUp', () => {
     it('should register a new user', async () => {
       const { service, persistedUser } = await setup();
-      await expect(service.signUp(userMock)).resolves.toEqual(persistedUser);
+      await expect(
+        service.signUp({ ...userMock, acceptedTerms: true }),
+      ).resolves.toEqual(persistedUser);
+    });
+
+    it('stores when the terms were accepted and which version', async () => {
+      const { service, userService } = await setup();
+      const before = Date.now();
+
+      await service.signUp({ ...userMock, acceptedTerms: true });
+
+      const created = jest.mocked(userService.create).mock.calls[0][0];
+      expect(created.termsVersion).toBe(TERMS_VERSION);
+      expect(Date.parse(created.termsAcceptedAt)).toBeGreaterThanOrEqual(
+        before,
+      );
+      expect(created).not.toHaveProperty('acceptedTerms');
+    });
+
+    it('refuses a sign up that did not accept the terms', async () => {
+      const { service, userService } = await setup();
+
+      await expect(
+        service.signUp({ ...userMock, acceptedTerms: false }),
+      ).rejects.toThrow('The terms must be accepted');
+      expect(userService.create).not.toHaveBeenCalled();
     });
   });
 

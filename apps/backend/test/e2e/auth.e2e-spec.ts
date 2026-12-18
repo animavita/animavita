@@ -7,7 +7,7 @@ import {
   TestMongoDataServicesModule,
   closeInMongodConnection,
 } from '../utils/in-memory-mongo';
-import { createUserMock } from '../mocks/user';
+import { createUserMock, signUpMock } from '../mocks/user';
 import { AuthModule } from '../../src/modules/auth.module';
 import { AuthService } from '../../src/auth/auth.service';
 import { UserModule } from '../../src/modules/user.module';
@@ -55,7 +55,7 @@ describe('Authentication (e2e)', () => {
 
       const { body } = await request(app.getHttpServer())
         .post('/api/v1/auth/signUp')
-        .send(createUserMock)
+        .send(signUpMock)
         .expect(201);
 
       expect(body).toEqual({
@@ -67,13 +67,31 @@ describe('Authentication (e2e)', () => {
 
       await app.close();
     });
+
+    it('rejects a sign up that did not accept the terms', async () => {
+      const { app } = await setup();
+
+      await request(app.getHttpServer())
+        .post('/api/v1/auth/signUp')
+        .send({ ...signUpMock, acceptedTerms: false })
+        .expect(422);
+
+      const withoutAcceptance: Partial<typeof signUpMock> = { ...signUpMock };
+      delete withoutAcceptance.acceptedTerms;
+      await request(app.getHttpServer())
+        .post('/api/v1/auth/signUp')
+        .send(withoutAcceptance)
+        .expect(422);
+
+      await app.close();
+    });
   });
 
   describe('/GET auth/logout', () => {
     it('returns a successful message', async () => {
       const { app, service, signInUsecase } = await setup();
 
-      const { accessToken } = await service.signUp(createUserMock).then(() =>
+      const { accessToken } = await service.signUp(signUpMock).then(() =>
         signInUsecase.execute({
           email: createUserMock.email,
           password: createUserMock.password,
@@ -92,7 +110,7 @@ describe('Authentication (e2e)', () => {
       const { app, service, signInUsecase } = await setup();
 
       const { accessToken, refreshToken, sessionId } = await service
-        .signUp(createUserMock)
+        .signUp(signUpMock)
         .then(() =>
           signInUsecase.execute({
             email: createUserMock.email,
@@ -124,7 +142,7 @@ describe('Authentication (e2e)', () => {
       const { app, service, signInUsecase } = await setup();
 
       const { accessToken, refreshToken, sessionId } = await service
-        .signUp(createUserMock)
+        .signUp(signUpMock)
         .then(() =>
           signInUsecase.execute({
             email: createUserMock.email,
@@ -159,7 +177,7 @@ describe('Authentication (e2e)', () => {
     it('fails without session-id header', async () => {
       const { app, service, signInUsecase } = await setup();
 
-      const { refreshToken } = await service.signUp(createUserMock).then(() =>
+      const { refreshToken } = await service.signUp(signUpMock).then(() =>
         signInUsecase.execute({
           email: createUserMock.email,
           password: createUserMock.password,
@@ -177,7 +195,7 @@ describe('Authentication (e2e)', () => {
     it('fails with invalid session-id', async () => {
       const { app, service, signInUsecase } = await setup();
 
-      const { refreshToken } = await service.signUp(createUserMock).then(() =>
+      const { refreshToken } = await service.signUp(signUpMock).then(() =>
         signInUsecase.execute({
           email: createUserMock.email,
           password: createUserMock.password,
@@ -197,7 +215,7 @@ describe('Authentication (e2e)', () => {
       const { app, service, signInUsecase, sessionRepository } = await setup();
 
       const { refreshToken, sessionId } = await service
-        .signUp(createUserMock)
+        .signUp(signUpMock)
         .then(() =>
           signInUsecase.execute({
             email: createUserMock.email,
@@ -220,7 +238,7 @@ describe('Authentication (e2e)', () => {
       const { app, service, signInUsecase } = await setup();
 
       const { refreshToken, sessionId } = await service
-        .signUp(createUserMock)
+        .signUp(signUpMock)
         .then(() =>
           signInUsecase.execute({
             email: createUserMock.email,

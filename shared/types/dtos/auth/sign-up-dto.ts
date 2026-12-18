@@ -6,6 +6,7 @@ export type SignUpRequest = {
   email: string;
   password: string;
   location?: Coordinates;
+  acceptedTerms: boolean;
 };
 
 export type SignUpResponse = CredentialsType & {
