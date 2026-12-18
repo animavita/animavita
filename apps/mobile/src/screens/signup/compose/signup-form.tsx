@@ -3,11 +3,11 @@ import { signUpValidationSchema } from '@animavita/validation-schemas';
 import { joiResolver } from '@hookform/resolvers/joi';
 import { Button, Checkbox, FormControl, Stack, Text, useToast } from 'native-base';
 import { FormProvider, useController, useForm, useFormContext } from 'react-hook-form';
-import { KeyboardAvoidingView, Linking } from 'react-native';
+import { KeyboardAvoidingView } from 'react-native';
 
 import AuthHeader from '@/components/auth-header';
 import { RHFInput } from '@/components/react-hook-form/native-base';
-import { LEGAL_URLS } from '@/config/legal-urls';
+import { openPrivacy, openTerms } from '@/config/legal-urls';
 import useLocale from '@/hooks/use-locale';
 import useUserRegister from '@/hooks/use-user-register';
 import { useNavigation } from '@/navigation/use-navigation';
@@ -31,18 +31,18 @@ const AcceptTermsCheckbox = () => {
       <Checkbox
         value="acceptedTerms"
         isChecked={!!field.value}
-        onChange={(isSelected) => field.onChange(isSelected ? true : undefined)}
+        onChange={(isSelected) => field.onChange(isSelected || undefined)}
         accessibilityLabel={t('SIGN_UP.FORM.ACCEPT_TERMS_LABEL')}
         testID="signup-form-terms-checkbox"
         alignItems="flex-start"
       >
         <Text fontSize="sm">
           {t('SIGN_UP.FORM.ACCEPT_TERMS_PREFIX')}{' '}
-          <Text underline onPress={() => Linking.openURL(LEGAL_URLS.terms)}>
+          <Text underline onPress={openTerms}>
             {t('SIGN_UP.FORM.TERMS_LINK')}
           </Text>{' '}
           {t('SIGN_UP.FORM.ACCEPT_TERMS_AND')}{' '}
-          <Text underline onPress={() => Linking.openURL(LEGAL_URLS.privacy)}>
+          <Text underline onPress={openPrivacy}>
             {t('SIGN_UP.FORM.PRIVACY_LINK')}
           </Text>
         </Text>

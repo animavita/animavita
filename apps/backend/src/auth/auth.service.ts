@@ -22,6 +22,9 @@ import UserSessionRepository, {
   USER_SESSION_REPOSITORY,
 } from '../core/application/repositories/user-session.repository';
 
+export type SignUpBody = CreateUserRequest &
+  Pick<SignUpRequest, 'acceptedTerms'>;
+
 @Injectable()
 export class AuthService {
   constructor(
@@ -31,10 +34,7 @@ export class AuthService {
     private readonly sessionRepository: UserSessionRepository,
   ) {}
 
-  async signUp({
-    acceptedTerms,
-    ...user
-  }: CreateUserRequest & Pick<SignUpRequest, 'acceptedTerms'>) {
+  async signUp({ acceptedTerms, ...user }: SignUpBody) {
     if (acceptedTerms !== true) {
       throw new UnprocessableEntityException('The terms must be accepted');
     }

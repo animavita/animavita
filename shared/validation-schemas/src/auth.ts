@@ -1,3 +1,4 @@
+import * as Joi from "joi";
 import { userValidationSchema } from "./user";
 
 export const signUpValidationSchema = userValidationSchema
@@ -5,7 +6,7 @@ export const signUpValidationSchema = userValidationSchema
   .fork(["name", "email", "password", "location"], (schema) =>
     schema.required()
   )
-  .fork(["acceptedTerms"], (schema) => schema.valid(true).required());
+  .keys({ acceptedTerms: Joi.boolean().valid(true).required() });
 
 export const signInValidationSchema = userValidationSchema
   .fork(["id"], (schema) => schema.forbidden())
