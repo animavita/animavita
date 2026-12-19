@@ -2,15 +2,20 @@ import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { HydratedDocument, SchemaTimestampsConfig } from 'mongoose';
 import { MongoLocation } from './location.schema';
 
+// A deleted account keeps its row but loses these fields. See ADR-0008.
+function requiredUnlessDeleted(this: { deleted?: boolean }) {
+  return !this.deleted;
+}
+
 @Schema({ timestamps: true, collection: 'users' })
 export class MongoUser {
-  @Prop({ required: true })
+  @Prop({ required: requiredUnlessDeleted })
   name: string;
 
-  @Prop({ required: true })
+  @Prop({ required: requiredUnlessDeleted })
   email: string;
 
-  @Prop({ required: true })
+  @Prop({ required: requiredUnlessDeleted })
   password: string;
 
   @Prop()
@@ -30,6 +35,9 @@ export class MongoUser {
 
   @Prop()
   termsVersion: string;
+
+  @Prop({ default: false })
+  deleted?: boolean;
 }
 
 export type UserDocument = HydratedDocument<MongoUser> & SchemaTimestampsConfig;

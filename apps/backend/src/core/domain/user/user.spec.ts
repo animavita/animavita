@@ -110,4 +110,48 @@ describe('User Entity', () => {
       expect(user.phoneNumber).toBe(newPhoneNumber);
     });
   });
+
+  describe('anonymize', () => {
+    const anonymizable = () =>
+      User.create({ ...attributes, role: UserRole.create(UserRoles.Owner) });
+
+    it('clears every personal field and marks the user deleted', () => {
+      const user = anonymizable();
+
+      user.anonymize();
+
+      expect(user.deleted).toBe(true);
+      expect(user.name).toBe('');
+      expect(user.email).toBeUndefined();
+      expect(user.phoneNumber).toBeUndefined();
+      expect(user.photoUri).toBeUndefined();
+      expect(user.location).toBeUndefined();
+    });
+
+    it('can no longer pass a password check', async () => {
+      const hasher: HasherService = {
+        compare: jest.fn((_plain, hashed) => Promise.resolve(!!hashed)),
+        encrypt: jest.fn(),
+      };
+      const user = anonymizable();
+
+      user.anonymize();
+
+      await expect(user.verifyPassword('anything', hasher)).resolves.toBe(
+        false,
+      );
+    });
+
+    it('keeps the role, so finished requests still make sense', () => {
+      const user = anonymizable();
+
+      user.anonymize();
+
+      expect(user.role.isOwner).toBe(true);
+    });
+
+    it('is not deleted until anonymized', () => {
+      expect(User.create(attributes).deleted).toBe(false);
+    });
+  });
 });

@@ -6,10 +6,12 @@ import Topbar from '@/components/topbar/topbar';
 import { openPrivacy, openTerms } from '@/config/legal-urls';
 import { useAuth } from '@/hooks/use-auth-provider';
 import useLocale from '@/hooks/use-locale';
+import { useNavigation } from '@/navigation/use-navigation';
 
 const ProfileScreen = () => {
   const { signOut } = useAuth();
   const { t } = useLocale();
+  const { navigate } = useNavigation();
 
   return (
     <SafeArea>
@@ -24,11 +26,19 @@ const ProfileScreen = () => {
           </Button>
         </Stack>
         <Button
+          variant="link"
+          colorScheme="danger"
+          onPress={() => navigate('DeleteAccount')}
+          marginTop={4}
+        >
+          {t('PROFILE.DELETE_ACCOUNT')}
+        </Button>
+        <Button
           variant="solid"
           onPress={() => {
             signOut();
           }}
-          marginTop={4}
+          marginTop={2}
         >
           {t('PROFILE.LOGOUT')}
         </Button>

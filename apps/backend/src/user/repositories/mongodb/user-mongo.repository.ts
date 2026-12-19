@@ -20,6 +20,8 @@ export class UserMongoDBRepository {
   ) {}
 
   async findByEmail(email: string) {
+    if (!email) return null;
+
     const foundUser = await this.userModel.findOne({ email });
     return UserMap.toType(foundUser);
   }

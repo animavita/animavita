@@ -6,6 +6,7 @@ import useNextOnboardingScreen from './hooks/use-next-onboarding-screen';
 
 import { useAuth } from '@/hooks/use-auth-provider';
 import { AdoptionRequestDetail } from '@/screens/adoption-request-detail/adoption-request-detail';
+import DeleteAccountScreen from '@/screens/delete-account/delete-account.screen';
 import GetLocationScreen from '@/screens/get-location/get-location.screen';
 import HomeScreen from '@/screens/home/home.screen';
 import RegisterPet from '@/screens/owner/register-pet/register-pet.screen';
@@ -18,6 +19,7 @@ export type StackParamsList = {
   Home: undefined;
   RegisterPet: undefined;
   Profile: undefined;
+  DeleteAccount: undefined;
   UpdatePet: { pet: AdoptionType };
   AdoptionRequestDetail: { request: AdoptionRequestResponse };
   GeoLocation: undefined;
@@ -41,6 +43,7 @@ const LoggedInNavigator = () => {
       <Stack.Screen name="Home" component={HomeScreen} />
       <Stack.Screen name="RegisterPet" component={RegisterPet} />
       <Stack.Screen name="Profile" component={Profile} />
+      <Stack.Screen name="DeleteAccount" component={DeleteAccountScreen} />
       <Stack.Screen name="UpdatePet" component={UpdatePetScreen} />
       <Stack.Screen name="AdoptionRequestDetail" component={AdoptionRequestDetail} />
     </Stack.Navigator>

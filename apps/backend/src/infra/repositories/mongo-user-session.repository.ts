@@ -80,6 +80,18 @@ export class MongoUserSessionRepository implements UserSessionRepository {
     }
   }
 
+  async deleteAllByUserId(userId: string): Promise<void> {
+    if (!isValidObjectId(userId)) {
+      throw new DatabaseError('Invalid user ID');
+    }
+
+    try {
+      await this.userSessionModel.deleteMany({ user: userId });
+    } catch (error) {
+      throw new DatabaseError('Error deleting user sessions');
+    }
+  }
+
   async delete(_id: string): Promise<void> {
     if (!isValidObjectId(_id)) {
       throw new DatabaseError('Invalid session ID');

@@ -5,6 +5,7 @@ import { Box, Center, HStack, Icon, Spinner, Text, VStack, Badge, Pressable } fr
 import { useTranslation } from 'react-i18next';
 import { FlatList } from 'react-native';
 
+import useDisplayName from '@/hooks/use-display-name';
 import { useNavigation } from '@/navigation/use-navigation';
 import { getMyAdoptionRequests } from '@/services/adoptions';
 import { QUERY_KEYS } from '@/services/query-keys';
@@ -12,6 +13,7 @@ import { ownerStatusLabelKey, requestStatusColor } from '@/shared/adoption-reque
 
 const RequestsTab = () => {
   const { t } = useTranslation();
+  const displayName = useDisplayName();
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: [QUERY_KEYS.getMyAdoptionRequests],
     queryFn: getMyAdoptionRequests,
@@ -56,7 +58,7 @@ const RequestsTab = () => {
               <HStack space={2} alignItems="center" mt={1}>
                 <Icon as={Ionicons} name="person-outline" size="xs" color="coolGray.400" />
                 <Text fontSize="xs" color="coolGray.600">
-                  {t('ADOPTION_REQUESTS.OWNER.CARD.REQUESTED_BY')}: {item.adopter.name}
+                  {t('ADOPTION_REQUESTS.OWNER.CARD.REQUESTED_BY')}: {displayName(item.adopter)}
                 </Text>
               </HStack>
             </VStack>

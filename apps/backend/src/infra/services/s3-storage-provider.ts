@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { S3Client } from '@aws-sdk/client-s3';
+import { DeleteObjectsCommand, S3Client } from '@aws-sdk/client-s3';
 import { createPresignedPost } from '@aws-sdk/s3-presigned-post';
 import {
   StorageProvider,
@@ -87,6 +87,48 @@ export class S3StorageProvider implements StorageProvider {
     return Promise.all(
       requests.map((request) => this.getPresignedUrl(request)),
     );
+  }
+
+  async deleteByUrls(urls: string[]): Promise<void> {
+    const keys = urls
+      .map((url) => this.keyFromUrl(url))
+      .filter((key): key is string => key !== null);
+
+    // DeleteObjects takes at most 1000 keys per call.
+    for (let i = 0; i < keys.length; i += 1000) {
+      await this.s3Client.send(
+        new DeleteObjectsCommand({
+          Bucket: this.bucketName,
+          Delete: {
+            Objects: keys.slice(i, i + 1000).map((Key) => ({ Key })),
+            Quiet: true,
+          },
+        }),
+      );
+    }
+  }
+
+  /** The inverse of buildFileUrl. Returns null for a URL that isn't ours. */
+  private keyFromUrl(url: string): string | null {
+    let parsed: URL;
+
+    try {
+      parsed = new URL(url);
+    } catch {
+      return null;
+    }
+
+    const pathStyle = `/${this.bucketName}/`;
+
+    if (parsed.pathname.startsWith(pathStyle)) {
+      return decodeURIComponent(parsed.pathname.slice(pathStyle.length));
+    }
+
+    if (parsed.hostname.startsWith(`${this.bucketName}.s3.`)) {
+      return decodeURIComponent(parsed.pathname.slice(1));
+    }
+
+    return null;
   }
 
   private buildFileUrl(key: string): string {
