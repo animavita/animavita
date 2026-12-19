@@ -7,6 +7,7 @@ import PageDelimiter from '@/components/delimiter/delimiter';
 import SafeArea from '@/components/safe-area/safe-area';
 import Topbar from '@/components/topbar/topbar';
 import { useCancelAdoptionRequest } from '@/hooks/use-cancel-adoption-request/use-cancel-adoption-request';
+import useDisplayName from '@/hooks/use-display-name';
 import {
   adopterOutcomeNoticeKey,
   adopterStatusLabelKey,
@@ -23,6 +24,7 @@ type AdoptionRequestDetailProps = {
 
 export const AdoptionRequestDetail = ({ route }: AdoptionRequestDetailProps) => {
   const { t } = useTranslation();
+  const displayName = useDisplayName();
   const { cancel, isCancelling } = useCancelAdoptionRequest();
   const { request } = route.params;
 
@@ -96,7 +98,7 @@ export const AdoptionRequestDetail = ({ route }: AdoptionRequestDetailProps) => 
               <HStack space={2} alignItems="center">
                 <Icon as={Ionicons} name="person" size="sm" color="primary.500" />
                 <Text fontSize="md" color="coolGray.700">
-                  {request.pet.owner.name}
+                  {displayName(request.pet.owner)}
                 </Text>
               </HStack>
 

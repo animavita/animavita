@@ -16,12 +16,13 @@ export interface Attributes {
   location?: Location;
   termsAcceptedAt?: Date;
   termsVersion?: string;
+  deleted?: boolean;
 }
 
 export class User {
   readonly id: string;
   private _name: string;
-  private _email: Email;
+  private _email?: Email;
   private _role: UserRole;
   private _hashedPassword: string;
   private _phoneNumber?: UserPhoneNumber;
@@ -29,6 +30,7 @@ export class User {
   private _location?: Location;
   private _termsAcceptedAt?: Date;
   private _termsVersion?: string;
+  private _deleted: boolean;
 
   private constructor(attributes: Attributes) {
     this.id = attributes.id;
@@ -39,6 +41,7 @@ export class User {
     this._photoUri = attributes.photoUri;
     this._termsAcceptedAt = attributes.termsAcceptedAt;
     this._termsVersion = attributes.termsVersion;
+    this._deleted = attributes.deleted ?? false;
 
     if (attributes.role) {
       this._role = attributes.role;
@@ -54,7 +57,7 @@ export class User {
   }
 
   get email() {
-    return this._email.getValue();
+    return this._email?.getValue();
   }
 
   get phoneNumber() {
@@ -81,8 +84,28 @@ export class User {
     return this._role;
   }
 
+  get deleted() {
+    return this._deleted;
+  }
+
   verifyPassword(plainPassword: string, hasher: HasherService) {
     return hasher.compare(plainPassword, this._hashedPassword);
+  }
+
+  /**
+   * Account deletion keeps the row and blanks the person, so Adoption Requests
+   * that reference it still resolve. The role stays: it is not personal data and
+   * finished requests still need to say who was Owner and who was Adopter.
+   * See ADR-0008.
+   */
+  anonymize() {
+    this._name = '';
+    this._email = undefined;
+    this._hashedPassword = '';
+    this._phoneNumber = undefined;
+    this._photoUri = undefined;
+    this._location = undefined;
+    this._deleted = true;
   }
 
   setLocation(location: Location) {

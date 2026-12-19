@@ -18,8 +18,9 @@ export class MongoUserRepository implements UserRepository {
   private _mapToUser(document: UserDocument): User {
     return User.create({
       id: document.id,
-      email: Email.create(document.email),
+      email: document.email ? Email.create(document.email) : undefined,
       password: document.password,
+      deleted: document.deleted,
       name: document.name,
       phoneNumber: document.phoneNumber
         ? UserPhoneNumber.create(document.phoneNumber)
@@ -50,6 +51,9 @@ export class MongoUserRepository implements UserRepository {
   }
 
   async getByEmail(email: string): Promise<User> {
+    // Deleted users have no email; a missing one must never match them.
+    if (!email) return null;
+
     const document = await this.userModel.findOne({ email });
 
     if (!document) return null;
@@ -70,6 +74,23 @@ export class MongoUserRepository implements UserRepository {
 
       if (user.role) {
         optionalData.role = user.role.getValue();
+      }
+
+      if (user.deleted) {
+        await this.userModel.findOneAndUpdate(
+          { _id: user.id },
+          {
+            $set: { deleted: true, name: '' },
+            $unset: {
+              email: '',
+              password: '',
+              phoneNumber: '',
+              photoUri: '',
+              location: '',
+            },
+          },
+        );
+        return;
       }
 
       await this.userModel.findOneAndUpdate(

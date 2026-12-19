@@ -17,13 +17,7 @@ export class MongoAdoptionRequestRepository
     private readonly adoptionRequestModel: Model<AdoptionRequestDocument>,
   ) {}
 
-  async getById(_id: string): Promise<AdoptionRequest> {
-    if (!isValidObjectId(_id)) return null;
-
-    const document = await this.adoptionRequestModel.findOne({ _id });
-
-    if (!document) return null;
-
+  private toEntity(document: AdoptionRequestDocument): AdoptionRequest {
     return AdoptionRequest.create({
       id: document.id,
       petId: document.petId,
@@ -31,6 +25,40 @@ export class MongoAdoptionRequestRepository
       status: document.status,
       denialReason: document.denialReason,
     });
+  }
+
+  async getById(_id: string): Promise<AdoptionRequest> {
+    if (!isValidObjectId(_id)) return null;
+
+    const document = await this.adoptionRequestModel.findOne({ _id });
+
+    if (!document) return null;
+
+    return this.toEntity(document);
+  }
+
+  async getPendingByAdopter(adopterId: string): Promise<AdoptionRequest[]> {
+    if (!isValidObjectId(adopterId)) return [];
+
+    const documents = await this.adoptionRequestModel.find({
+      adopterId,
+      status: 'pending',
+    });
+
+    return documents.map((document) => this.toEntity(document));
+  }
+
+  async getPendingByPets(petIds: string[]): Promise<AdoptionRequest[]> {
+    const validIds = petIds.filter((id) => isValidObjectId(id));
+
+    if (validIds.length === 0) return [];
+
+    const documents = await this.adoptionRequestModel.find({
+      petId: { $in: validIds },
+      status: 'pending',
+    });
+
+    return documents.map((document) => this.toEntity(document));
   }
 
   async getByPetAndAdopter(
@@ -46,13 +74,7 @@ export class MongoAdoptionRequestRepository
 
     if (!document) return null;
 
-    return AdoptionRequest.create({
-      id: document.id,
-      petId: document.petId,
-      adopterId: document.adopterId,
-      status: document.status,
-      denialReason: document.denialReason,
-    });
+    return this.toEntity(document);
   }
 
   async store(request: AdoptionRequest) {

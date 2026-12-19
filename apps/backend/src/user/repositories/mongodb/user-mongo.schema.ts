@@ -9,15 +9,20 @@ export class MongoLocation {
   coordinates: number[];
 }
 
+// A deleted account keeps its row but loses these fields. See ADR-0008.
+function requiredUnlessDeleted(this: { deleted?: boolean }) {
+  return !this.deleted;
+}
+
 @Schema({ timestamps: true, collection: 'users' })
 export class MongoUser {
-  @Prop({ required: true })
+  @Prop({ required: requiredUnlessDeleted })
   name: string;
 
-  @Prop({ required: true })
+  @Prop({ required: requiredUnlessDeleted })
   email: string;
 
-  @Prop({ required: true })
+  @Prop({ required: requiredUnlessDeleted })
   password: string;
 
   @Prop()
@@ -34,6 +39,9 @@ export class MongoUser {
 
   @Prop()
   termsVersion: string;
+
+  @Prop({ default: false })
+  deleted?: boolean;
 
   @Prop()
   refreshToken: string;

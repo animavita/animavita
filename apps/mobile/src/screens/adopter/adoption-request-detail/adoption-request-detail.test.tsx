@@ -240,4 +240,24 @@ describe('AdoptionRequestDetail (Adopter)', () => {
       expect(screen.queryByText('Esta solicitação já foi recusada')).not.toBeOnTheScreen();
     });
   });
+
+  describe('when the owner deleted their account', () => {
+    it('shows "Usuário excluído" instead of a blank name', () => {
+      const deletedOwnerRoute = {
+        params: {
+          request: {
+            ...mockRequest,
+            pet: {
+              ...mockRequest.pet,
+              owner: { ...mockRequest.pet.owner, name: '', deleted: true },
+            },
+          },
+        },
+      };
+
+      renderWithProviders(<AdoptionRequestDetail route={deletedOwnerRoute} />);
+
+      expect(screen.getByText('Usuário excluído')).toBeVisible();
+    });
+  });
 });

@@ -105,11 +105,13 @@ export class MongoAdoptionRequestDAO implements AdoptionRequestDao {
             owner: {
               _id: '$ownerData._id',
               name: '$ownerData.name',
+              deleted: '$ownerData.deleted',
             },
           },
           adopter: {
             _id: '$adopterData._id',
             name: '$adopterData.name',
+            deleted: '$adopterData.deleted',
           },
         },
       },
@@ -135,11 +137,13 @@ export class MongoAdoptionRequestDAO implements AdoptionRequestDao {
         owner: {
           id: doc.pet.owner._id.toString(),
           name: doc.pet.owner.name,
+          deleted: doc.pet.owner.deleted === true,
         },
       },
       adopter: {
         id: doc.adopter._id.toString(),
         name: doc.adopter.name,
+        deleted: doc.adopter.deleted === true,
       },
     };
   }

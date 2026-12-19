@@ -12,13 +12,7 @@ export class MongoPetRepository implements PetRepository {
     private readonly petModel: Model<PetDocument>,
   ) {}
 
-  async getById(_id: string): Promise<Pet> {
-    if (!isValidObjectId(_id)) return null;
-
-    const document = await this.petModel.findOne({ _id });
-
-    if (!document) return null;
-
+  private toEntity(document: PetDocument): Pet {
     return Pet.create({
       id: document.id,
       name: document.name,
@@ -35,6 +29,24 @@ export class MongoPetRepository implements PetRepository {
         latitude: document.location.coordinates[1],
       },
     });
+  }
+
+  async getById(_id: string): Promise<Pet> {
+    if (!isValidObjectId(_id)) return null;
+
+    const document = await this.petModel.findOne({ _id });
+
+    if (!document) return null;
+
+    return this.toEntity(document);
+  }
+
+  async getByOwnerId(ownerId: string): Promise<Pet[]> {
+    if (!isValidObjectId(ownerId)) return [];
+
+    const documents = await this.petModel.find({ user: ownerId });
+
+    return documents.map((document) => this.toEntity(document));
   }
 
   async remove(id: string) {

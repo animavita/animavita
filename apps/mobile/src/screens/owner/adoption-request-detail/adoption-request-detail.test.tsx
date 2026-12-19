@@ -32,11 +32,13 @@ const mockPendingRequest: AdoptionRequestResponse = {
     owner: {
       id: 'owner1',
       name: 'Maria Silva',
+      deleted: false,
     },
   },
   adopter: {
     id: 'adopter1',
     name: 'John Doe',
+    deleted: false,
   },
   createdAt: '2025-01-15T10:30:00.000Z',
   updatedAt: '2025-01-15T10:30:00.000Z',
@@ -300,6 +302,24 @@ describe('AdoptionRequestDetail (Owner)', () => {
       renderWithProviders(<AdoptionRequestDetail route={route} />);
 
       expect(screen.getByText('Mittens')).toBeVisible();
+    });
+  });
+
+  describe('when the adopter deleted their account', () => {
+    it('shows "Usuário excluído" instead of a blank name', () => {
+      const deletedAdopterRoute = {
+        params: {
+          request: {
+            ...mockPendingRequest,
+            adopter: { ...mockPendingRequest.adopter, name: '', deleted: true },
+          },
+        },
+      };
+
+      renderWithProviders(<AdoptionRequestDetail route={deletedAdopterRoute} />);
+
+      expect(screen.getByText('Usuário excluído')).toBeVisible();
+      expect(screen.queryByText('John Doe')).not.toBeOnTheScreen();
     });
   });
 });

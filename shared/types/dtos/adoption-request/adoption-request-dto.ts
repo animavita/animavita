@@ -42,10 +42,13 @@ export type AdoptionRequestResponse = {
     owner: {
       id: string;
       name: string;
+      /** The account was deleted; `name` is blank. Show "Deleted user". */
+      deleted: boolean;
     };
   };
   adopter: {
     id: string;
     name: string;
+    deleted: boolean;
   };
 };

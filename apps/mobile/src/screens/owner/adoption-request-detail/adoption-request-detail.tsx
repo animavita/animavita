@@ -7,6 +7,7 @@ import PageDelimiter from '@/components/delimiter/delimiter';
 import SafeArea from '@/components/safe-area/safe-area';
 import Topbar from '@/components/topbar/topbar';
 import { useDenyAdoptionRequest } from '@/hooks/use-deny-adoption-request/use-deny-adoption-request';
+import useDisplayName from '@/hooks/use-display-name';
 import { useNavigation } from '@/navigation/use-navigation';
 import {
   ownerOutcomeNoticeKey,
@@ -24,6 +25,7 @@ type AdoptionRequestDetailProps = {
 
 export const AdoptionRequestDetail = ({ route }: AdoptionRequestDetailProps) => {
   const { t } = useTranslation();
+  const displayName = useDisplayName();
   const { goBack } = useNavigation();
   const { deny, isDenying } = useDenyAdoptionRequest();
   const { request } = route.params;
@@ -104,7 +106,7 @@ export const AdoptionRequestDetail = ({ route }: AdoptionRequestDetailProps) => 
               <HStack space={2} alignItems="center">
                 <Icon as={Ionicons} name="person" size="sm" color="primary.500" />
                 <Text fontSize="md" color="coolGray.700">
-                  {request.adopter.name}
+                  {displayName(request.adopter)}
                 </Text>
               </HStack>
 

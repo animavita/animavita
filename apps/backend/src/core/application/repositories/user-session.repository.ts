@@ -7,4 +7,5 @@ export default interface UserSessionRepository {
   getById: (id: string) => Promise<UserSession>;
   store: (userSession: UserSession) => Promise<UserSession['id']>;
   delete: (id: string) => Promise<void>;
+  deleteAllByUserId: (userId: string) => Promise<void>;
 }
