@@ -1,5 +1,6 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { HydratedDocument, SchemaTimestampsConfig } from 'mongoose';
+import { requiredUnlessDeleted } from '../../../infra/mongo/schemas/required-unless-deleted';
 
 export class MongoLocation {
   @Prop({ enum: ['Point'], default: 'Point' })
@@ -7,11 +8,6 @@ export class MongoLocation {
 
   @Prop({ required: true })
   coordinates: number[];
-}
-
-// A deleted account keeps its row but loses these fields. See ADR-0008.
-function requiredUnlessDeleted(this: { deleted?: boolean }) {
-  return !this.deleted;
 }
 
 @Schema({ timestamps: true, collection: 'users' })
