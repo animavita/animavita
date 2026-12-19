@@ -184,8 +184,8 @@
     "CONTINUE_BUTTON": "Continuar"
   },
   "MY_PETS_SCREEN": {
-    "TITLE": "Meus Pets",
-    "SUB_TITLE": "Confira os pets que você registrou para adoção.",
+    "TITLE":"Meus Pets",
+    "SUB_TITLE":"Confira os pets que você registrou para adoção.",
     "PET_TYPE": {
       "DOG": "Cão",
       "CAT": "Gato",
