@@ -296,7 +296,6 @@
     },
     "PASSWORD_LABEL": "Digite sua senha para confirmar",
     "PASSWORD_PLACEHOLDER": "Senha",
-    "PASSWORD_REQUIRED": "Digite sua senha.",
     "WRONG_PASSWORD": "Senha incorreta.",
     "ERROR": "Não foi possível excluir sua conta. Tente novamente.",
     "CONFIRM": "Excluir minha conta",
