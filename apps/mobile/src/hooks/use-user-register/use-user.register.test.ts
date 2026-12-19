@@ -27,7 +27,12 @@ describe('useUserRegister', () => {
 
     const { result } = renderHook(useUserRegister, { wrapper: QueryClientWrapper });
 
-    const user = { name: 'John', email: 'john@email.com', password: '123' };
+    const user = {
+      name: 'John',
+      email: 'john@email.com',
+      password: '123',
+      acceptedTerms: true,
+    };
 
     await act(async () => {
       await result.current.registerUser(user);

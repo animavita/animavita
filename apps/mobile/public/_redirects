@@ -1,0 +1,6 @@
+# Stable, country-less URLs for the store listing and Play Console. They point to the default
+# country's pages (Brazil). To change the default, change the target here and DEFAULT_COUNTRY
+# in apps/backend/src/core/domain/user/terms.ts. See docs/legal-pages.md.
+/privacy /br/privacy 302
+/terms /br/terms 302
+/delete-account /br/delete-account 302

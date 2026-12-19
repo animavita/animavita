@@ -54,7 +54,7 @@ describe('SignIn', () => {
 
     await app.init();
 
-    await authService.signUp(user1Mock);
+    await authService.signUp({ ...user1Mock, acceptedTerms: true });
   });
 
   describe('when user provides valid credentials', () => {

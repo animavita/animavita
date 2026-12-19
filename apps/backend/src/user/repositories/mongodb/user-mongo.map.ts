@@ -19,6 +19,8 @@ export const UserMap: MongoMapper<UserEntity, MongoUser> = {
       password: document.password,
       phoneNumber: document.phoneNumber,
       photoUri: document.photoUri,
+      termsAcceptedAt: document.termsAcceptedAt?.toISOString(),
+      termsVersion: document.termsVersion,
       refreshToken: document.refreshToken,
       createdAt: document.createdAt.toString(),
       updatedAt: document.createdAt.toString(),
@@ -42,6 +44,10 @@ export const UserMap: MongoMapper<UserEntity, MongoUser> = {
       password: user.password,
       phoneNumber: user.phoneNumber,
       photoUri: user.photoUri,
+      termsAcceptedAt: user.termsAcceptedAt
+        ? new Date(user.termsAcceptedAt)
+        : undefined,
+      termsVersion: user.termsVersion,
       refreshToken: user.refreshToken,
       location,
     };

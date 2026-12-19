@@ -14,6 +14,10 @@ name: New adopter signs up, picks a role, verifies the phone, shares a location 
     id: signup-form-password-input
 - inputText: Password123
 - runFlow: ../subflows/hide-keyboard-android.yaml
+# Tap the box at the left edge: the middle of the row is the link to the Terms of Use
+- tapOn:
+    id: signup-form-terms-checkbox
+    point: "3%,50%"
 # The header also says "Registre-se"
 - tapOn:
     text: "Registre-se"

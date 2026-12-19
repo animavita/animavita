@@ -9,12 +9,8 @@ import {
   UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
-import {
-  Coordinates,
-  CreateUserRequest,
-  SignInRequest,
-} from '@animavita/types';
-import { AuthService } from '../../auth/auth.service';
+import { Coordinates, SignInRequest } from '@animavita/types';
+import { AuthService, SignUpBody } from '../../auth/auth.service';
 import { JwtPayload } from '../../auth/strategies/accessToken.strategy';
 import { RefreshPayload } from '../../auth/strategies/refreshToken.strategy';
 import { User } from '../../decorators/user.decorator';
@@ -34,7 +30,7 @@ export class AuthController {
   ) {}
 
   @Post('signUp')
-  async signUp(@Body() user: CreateUserRequest) {
+  async signUp(@Body() user: SignUpBody) {
     await this.authService.signUp(user);
     return await this.signIn.execute({
       email: user.email,

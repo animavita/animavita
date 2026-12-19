@@ -17,6 +17,8 @@ export class UserEntity {
   };
 
   photoUri?: string;
+  termsAcceptedAt?: string;
+  termsVersion?: string;
   refreshToken?: string;
   createdAt: string;
   updatedAt: string;

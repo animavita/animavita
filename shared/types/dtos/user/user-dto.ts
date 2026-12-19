@@ -11,6 +11,8 @@ export type UserType = {
   photoUri?: string;
   refreshToken?: CredentialsType["refreshToken"];
   role?: string;
+  termsAcceptedAt?: string;
+  termsVersion?: string;
 };
 
 export type UserResponse = UserType & {

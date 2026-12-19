@@ -7,6 +7,8 @@ export const createUserMock = userFactory.build({
   phoneNumber: '+5551234567890',
 });
 
+export const signUpMock = { ...createUserMock, acceptedTerms: true };
+
 export const userMock: UserEntity = userEntityFactory.build({
   ...createUserMock,
   id: '123',

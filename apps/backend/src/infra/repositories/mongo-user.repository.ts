@@ -25,6 +25,8 @@ export class MongoUserRepository implements UserRepository {
         ? UserPhoneNumber.create(document.phoneNumber)
         : undefined,
       photoUri: document.photoUri,
+      termsAcceptedAt: document.termsAcceptedAt,
+      termsVersion: document.termsVersion,
       role: document.role ? UserRole.create(document.role) : undefined,
       location: document.location
         ? new Location(
