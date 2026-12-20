@@ -28,7 +28,9 @@ export class OpenCageService extends GeolocationService {
       }
     } catch (error) {
       throw new Error(
-        `Error fetching data from OpenCage API: ${error.message}`,
+        `Error fetching data from OpenCage API: ${
+          error instanceof Error ? error.message : error
+        }`,
       );
     }
   }

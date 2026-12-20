@@ -1,7 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { ConfigModule } from '@nestjs/config';
 
-import * as request from 'supertest';
+import request = require('supertest');
 
 import {
   TestMongoDataServicesModule,

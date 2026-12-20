@@ -1,7 +1,7 @@
 import { INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { ConfigModule } from '@nestjs/config';
-import * as request from 'supertest';
+import request = require('supertest');
 import { getModelToken } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 
