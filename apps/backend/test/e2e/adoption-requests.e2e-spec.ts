@@ -2,6 +2,8 @@ import { INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { ConfigModule } from '@nestjs/config';
 import * as request from 'supertest';
+import { getModelToken } from '@nestjs/mongoose';
+import { Model } from 'mongoose';
 
 import {
   TestMongoDataServicesModule,
@@ -17,6 +19,10 @@ import { adoptionFactory } from '../factories/adoption';
 import CompleteSignUp from '../../src/core/application/usecases/common/complete-sign-up/complete-sign-up';
 import PostPetForAdoption from '../../src/core/application/usecases/owner/post-pet-for-adoption/post-pet-for-adoption';
 import { ErrorMapperInterceptor } from '../../src/infra/interceptors/error-mapper.interceptor';
+import {
+  AdoptionRequestDocument,
+  MongoAdoptionRequest,
+} from '../../src/infra/mongo/schemas/adoption-request.schema';
 
 const setup = async () => {
   const moduleFixture: TestingModule = await Test.createTestingModule({
@@ -37,6 +43,9 @@ const setup = async () => {
   const completeSignUp = moduleFixture.get<CompleteSignUp>(CompleteSignUp);
   const postPetForAdoption =
     moduleFixture.get<PostPetForAdoption>(PostPetForAdoption);
+  const adoptionRequestModel = moduleFixture.get<
+    Model<AdoptionRequestDocument>
+  >(getModelToken(MongoAdoptionRequest.name));
 
   await app.init();
 
@@ -46,6 +55,7 @@ const setup = async () => {
     signInUsecase,
     completeSignUp,
     postPetForAdoption,
+    adoptionRequestModel,
   };
 };
 
@@ -54,8 +64,9 @@ const createOwnerWithPet = async (
   signInUsecase: SignIn,
   completeSignUp: CompleteSignUp,
   postPetForAdoption: PostPetForAdoption,
+  phoneNumber?: string,
 ) => {
-  const ownerData = userFactory.build();
+  const ownerData = userFactory.build({ phoneNumber });
 
   const { id: ownerId } = await authService.signUp(ownerData);
   await completeSignUp.execute(ownerId, { role: 'owner' });
@@ -75,8 +86,9 @@ const createAdopter = async (
   authService: AuthService,
   signInUsecase: SignIn,
   completeSignUp: CompleteSignUp,
+  phoneNumber?: string,
 ) => {
-  const adopterData = userFactory.build();
+  const adopterData = userFactory.build({ phoneNumber });
 
   const { id: adopterId } = await authService.signUp(adopterData);
   await completeSignUp.execute(adopterId, { role: 'adopter' });
@@ -605,6 +617,65 @@ describe('GET /api/v1/adoption-requests/my (e2e)', () => {
 
       expect(response.status).toBe(200);
       expect(response.body).toEqual([]);
+
+      await app.close();
+    });
+  });
+
+  describe('contact sharing', () => {
+    const OWNER_PHONE = '+5511911111111';
+    const ADOPTER_PHONE = '+5511922222222';
+
+    const placeRequestBetweenTwoPhones = async () => {
+      const ctx = await setup();
+      const { ownerToken, petId } = await createOwnerWithPet(
+        ctx.authService,
+        ctx.signInUsecase,
+        ctx.completeSignUp,
+        ctx.postPetForAdoption,
+        OWNER_PHONE,
+      );
+      const { adopterToken } = await createAdopter(
+        ctx.authService,
+        ctx.signInUsecase,
+        ctx.completeSignUp,
+        ADOPTER_PHONE,
+      );
+      const requestId = await placeRequest(ctx.app, petId, adopterToken);
+
+      return { ...ctx, ownerToken, adopterToken, requestId };
+    };
+
+    it('leaves both phone numbers out until contact is shared', async () => {
+      const { app, ownerToken, adopterToken } =
+        await placeRequestBetweenTwoPhones();
+
+      for (const token of [ownerToken, adopterToken]) {
+        const [mine] = await readMyRequests(app, token);
+
+        expect(mine.contactShared).toBe(false);
+        expect(mine.pet.owner).not.toHaveProperty('phoneNumber');
+        expect(mine.adopter).not.toHaveProperty('phoneNumber');
+      }
+
+      await app.close();
+    });
+
+    it('shows both phone numbers to both parties once contact is shared', async () => {
+      const { app, ownerToken, adopterToken, requestId, adoptionRequestModel } =
+        await placeRequestBetweenTwoPhones();
+      await adoptionRequestModel.updateOne(
+        { _id: requestId },
+        { contactShared: true },
+      );
+
+      for (const token of [ownerToken, adopterToken]) {
+        const [mine] = await readMyRequests(app, token);
+
+        expect(mine.contactShared).toBe(true);
+        expect(mine.pet.owner.phoneNumber).toBe(OWNER_PHONE);
+        expect(mine.adopter.phoneNumber).toBe(ADOPTER_PHONE);
+      }
 
       await app.close();
     });

@@ -55,17 +55,19 @@ export class AdoptionRequest {
     this.guardPending('be denied');
     this._status = AdoptionRequestStatus.denied();
     this._denialReason = new DenialReason(reason);
+    this._contactShared = false;
   }
 
   cancel() {
     this.guardPending('be cancelled');
     this._status = AdoptionRequestStatus.cancelled();
+    this._contactShared = false;
   }
 
   /**
    * Contact Sharing is a flag, not a status: the owner can talk to several
-   * adopters and still deny any of them. Sharing twice is not an error, but a
-   * resolved request stays closed whether or not it was shared. See ADR-0004.
+   * adopters and still deny any of them. Denying or cancelling clears it, so
+   * the numbers stop being shown. See ADR-0004.
    */
   shareContact() {
     this.guardPending('have contact shared');

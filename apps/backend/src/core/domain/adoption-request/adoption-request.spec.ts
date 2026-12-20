@@ -158,13 +158,33 @@ describe('AdoptionRequest Entity', () => {
       expect(request.status).toBe('pending');
     });
 
-    it('still lets the owner deny after sharing contact', () => {
+    it('still lets the owner deny after sharing contact, which unshares it', () => {
       const request = aRequest();
       request.shareContact();
 
       request.deny('rejected_by_owner');
 
       expect(request.status).toBe('denied');
+      expect(request.contactShared).toBe(false);
+    });
+
+    it('unshares contact when the adopter cancels', () => {
+      const request = aRequest();
+      request.shareContact();
+
+      request.cancel();
+
+      expect(request.status).toBe('cancelled');
+      expect(request.contactShared).toBe(false);
+    });
+
+    it('keeps contact shared when the request is accepted', () => {
+      const request = aRequest();
+      request.shareContact();
+
+      request.accept();
+
+      expect(request.status).toBe('accepted');
       expect(request.contactShared).toBe(true);
     });
 
@@ -177,21 +197,18 @@ describe('AdoptionRequest Entity', () => {
       },
     );
 
-    it.each(TERMINAL_STATUSES)(
-      'is a conflict when the request is already %s, even if contact was shared before',
-      (status) => {
-        const request = AdoptionRequest.create({
-          petId: 'pet-123',
-          adopterId: 'adopter-456',
-          status,
-          contactShared: true,
-        });
+    it('is a conflict on an accepted request even if contact was shared before', () => {
+      const request = AdoptionRequest.create({
+        petId: 'pet-123',
+        adopterId: 'adopter-456',
+        status: 'accepted',
+        contactShared: true,
+      });
 
-        expect(() => request.shareContact()).toThrow(
-          `This adoption request is already ${status} and cannot have contact shared`,
-        );
-      },
-    );
+      expect(() => request.shareContact()).toThrow(
+        'This adoption request is already accepted and cannot have contact shared',
+      );
+    });
   });
 
   describe('cancel', () => {

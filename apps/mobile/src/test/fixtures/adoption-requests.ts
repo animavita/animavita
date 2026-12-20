@@ -18,13 +18,11 @@ export const mockAdoptionRequests: AdoptionRequestResponse[] = [
       owner: {
         id: 'owner1',
         name: 'Maria Silva',
-        phoneNumber: null,
       },
     },
     adopter: {
       id: 'adopter1',
       name: 'John Doe',
-      phoneNumber: null,
     },
     createdAt: '2024-12-31T00:00:00.000Z',
     updatedAt: '2024-12-31T00:00:00.000Z',
@@ -44,13 +42,11 @@ export const mockAdoptionRequests: AdoptionRequestResponse[] = [
       owner: {
         id: 'owner2',
         name: 'Carlos Santos',
-        phoneNumber: null,
       },
     },
     adopter: {
       id: 'adopter2',
       name: 'Jane Smith',
-      phoneNumber: null,
     },
     createdAt: '2025-01-01T00:00:00.000Z',
     updatedAt: '2025-01-01T00:00:00.000Z',
@@ -70,13 +66,11 @@ export const mockAdoptionRequests: AdoptionRequestResponse[] = [
       owner: {
         id: 'owner3',
         name: 'Ana Costa',
-        phoneNumber: null,
       },
     },
     adopter: {
       id: 'adopter3',
       name: 'Bob Johnson',
-      phoneNumber: null,
     },
     createdAt: '2025-01-02T00:00:00.000Z',
     updatedAt: '2025-01-02T00:00:00.000Z',
@@ -93,6 +87,7 @@ export const mockCascadeDeniedRequest: AdoptionRequestResponse = {
   id: '4',
   petId: 'pet4',
   denialReason: DenialReason.PET_ADOPTED,
+  contactShared: false,
   pet: {
     ...mockAdoptionRequests[2].pet,
     id: 'pet4',

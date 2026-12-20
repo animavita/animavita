@@ -1,14 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, PipelineStage } from 'mongoose';
-import {
-  AdoptionRequestDao,
-  AdoptionRequestRecord,
-} from '../../core/application/dao/adoption-request.dao';
+import { AdoptionRequestDao } from '../../core/application/dao/adoption-request.dao';
 import {
   MongoAdoptionRequest,
   AdoptionRequestDocument,
 } from '../mongo/schemas/adoption-request.schema';
+import { AdoptionRequestDto } from '../../core/application/dto/adoption-request.dto';
 
 @Injectable()
 export class MongoAdoptionRequestDAO implements AdoptionRequestDao {
@@ -98,8 +96,6 @@ export class MongoAdoptionRequestDAO implements AdoptionRequestDao {
           status: 1,
           denialReason: 1,
           contactShared: 1,
-          ownerPhoneNumber: '$ownerData.phoneNumber',
-          adopterPhoneNumber: '$adopterData.phoneNumber',
           createdAt: 1,
           updatedAt: 1,
           pet: {
@@ -110,11 +106,13 @@ export class MongoAdoptionRequestDAO implements AdoptionRequestDao {
             owner: {
               _id: '$ownerData._id',
               name: '$ownerData.name',
+              phoneNumber: '$ownerData.phoneNumber',
             },
           },
           adopter: {
             _id: '$adopterData._id',
             name: '$adopterData.name',
+            phoneNumber: '$adopterData.phoneNumber',
           },
         },
       },
@@ -123,36 +121,47 @@ export class MongoAdoptionRequestDAO implements AdoptionRequestDao {
     return stages;
   }
 
-  private mapToRecord(doc: any): AdoptionRequestRecord {
-    return {
+  private mapToDto(doc: any): AdoptionRequestDto {
+    const base = {
       id: doc._id.toString(),
       petId: doc.petId.toString(),
       adopterId: doc.adopterId.toString(),
       status: doc.status,
       denialReason: doc.denialReason ?? null,
-      contactShared: doc.contactShared ?? false,
-      ownerPhoneNumber: doc.ownerPhoneNumber ?? null,
-      adopterPhoneNumber: doc.adopterPhoneNumber ?? null,
       createdAt: doc.createdAt.toString(),
       updatedAt: doc.updatedAt.toString(),
-      pet: {
-        id: doc.pet._id.toString(),
-        name: doc.pet.name,
-        breed: doc.pet.breed,
-        type: doc.pet.type,
-        owner: {
-          id: doc.pet.owner._id.toString(),
-          name: doc.pet.owner.name,
-        },
-      },
-      adopter: {
-        id: doc.adopter._id.toString(),
-        name: doc.adopter.name,
-      },
     };
+    const pet = {
+      id: doc.pet._id.toString(),
+      name: doc.pet.name,
+      breed: doc.pet.breed,
+      type: doc.pet.type,
+    };
+    const owner = {
+      id: doc.pet.owner._id.toString(),
+      name: doc.pet.owner.name,
+    };
+    const adopter = {
+      id: doc.adopter._id.toString(),
+      name: doc.adopter.name,
+    };
+
+    if (doc.contactShared) {
+      return {
+        ...base,
+        contactShared: true,
+        pet: {
+          ...pet,
+          owner: { ...owner, phoneNumber: doc.pet.owner.phoneNumber },
+        },
+        adopter: { ...adopter, phoneNumber: doc.adopter.phoneNumber },
+      };
+    }
+
+    return { ...base, contactShared: false, pet: { ...pet, owner }, adopter };
   }
 
-  async getByAdopter(adopterId: string): Promise<AdoptionRequestRecord[]> {
+  async getByAdopter(adopterId: string): Promise<AdoptionRequestDto[]> {
     const pipeline: PipelineStage[] = [
       {
         $match: {
@@ -163,16 +172,16 @@ export class MongoAdoptionRequestDAO implements AdoptionRequestDao {
     ];
 
     const documents = await this.adoptionRequestModel.aggregate(pipeline);
-    return documents.map((doc) => this.mapToRecord(doc));
+    return documents.map((doc) => this.mapToDto(doc));
   }
 
-  async getByOwner(ownerId: string): Promise<AdoptionRequestRecord[]> {
+  async getByOwner(ownerId: string): Promise<AdoptionRequestDto[]> {
     const pipeline: PipelineStage[] = [
       ...this.buildLookupAndProjectPipeline({ filterByPetOwner: ownerId }),
     ];
 
     const documents = await this.adoptionRequestModel.aggregate(pipeline);
-    return documents.map((doc) => this.mapToRecord(doc));
+    return documents.map((doc) => this.mapToDto(doc));
   }
 
   async getRequestedPetIds(adopterId: string): Promise<string[]> {
