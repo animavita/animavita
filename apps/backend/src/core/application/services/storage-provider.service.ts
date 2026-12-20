@@ -9,6 +9,5 @@ export interface StorageProvider {
   getPresignedUrls(
     requests: PresignedUrlRequest[],
   ): Promise<PresignedUrlResponse[]>;
-  /** Deletes the files behind these URLs. URLs that aren't ours are ignored. */
   deleteByUrls(urls: string[]): Promise<void>;
 }

@@ -15,8 +15,6 @@ const useDeleteAccount = () => {
 
   const mutation = useMutation({
     mutationFn: deleteAccount,
-    // The server already ended every session. Signing out clears what is stored
-    // on this device and returns to the login screen.
     onSuccess: () => signOut(),
     retry: false,
   });

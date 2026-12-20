@@ -23,15 +23,10 @@ import { NotFoundError, UnauthorizedError } from '../../../../domain/errors';
 import { User } from '../../../../domain/user/user';
 
 export type DeleteAccountInput = {
+  userId: string;
   password: string;
 };
 
-/**
- * Anonymizes the caller and cleans up after them. See ADR-0008.
- *
- * The user row is changed last. Every earlier step can be repeated safely, so
- * if one fails the person is still able to sign in and try again.
- */
 @Injectable()
 export default class DeleteAccount {
   constructor(
@@ -45,7 +40,7 @@ export default class DeleteAccount {
     @Inject(PASSWORD_HASHER) private readonly hasher: HasherService,
   ) {}
 
-  async execute({ password }: DeleteAccountInput, userId: string) {
+  async execute({ userId, password }: DeleteAccountInput) {
     const user = await this.userRepository.getById(userId);
 
     if (!user || user.deleted) {
@@ -56,11 +51,11 @@ export default class DeleteAccount {
       throw new UnauthorizedError('Wrong password');
     }
 
-    if (user.role?.isOwner) {
+    if (user.isOwner) {
       await this.removeOwnerPets(user);
     }
 
-    if (user.role?.isAdopter) {
+    if (user.isAdopter) {
       await this.cancelPendingRequests(user);
     }
 
@@ -70,10 +65,6 @@ export default class DeleteAccount {
     await this.userRepository.store(user);
   }
 
-  /**
-   * Pending requests on each pet are denied with `pet_removed` before the pet
-   * goes, the same outcome an Owner gets when withdrawing a posting. See ADR-0003.
-   */
   private async removeOwnerPets(owner: User) {
     const pets = await this.petRepository.getByOwnerId(owner.id);
 

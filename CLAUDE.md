@@ -160,6 +160,10 @@ Single-context: `CONTEXT.md` at the repo root holds the glossary, `docs/adr/` ho
 
 Use the glossary's vocabulary in code, tickets and tests. Note the `@animavita/types` package predates it and contradicts it (`AdoptionType` means Pet, `CreateAdoptionRequest` means a pet posting, not a request) — CONTEXT.md has the mapping under "Known vocabulary debt".
 
+## Code comments
+
+Don't write narrative comments: no docblocks that restate what a function does, no "why we did this" stories, no pointers to ADRs from code. Names, types and tests carry the meaning; decisions live in `docs/adr/`. Comment only a hard-to-see constraint, in one short line (e.g. an API limit). Never add a comment to explain a change you just made.
+
 ## Pull requests
 
 Small and focused on one change. Typecheck, lint and tests must pass. Follow `.github/PULL_REQUEST_TEMPLATE.md`. Full contributor setup is in `CONTRIBUTING.md`.

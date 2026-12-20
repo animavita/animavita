@@ -16,11 +16,9 @@ export class MongoUserRepository implements UserRepository {
   ) {}
 
   private _mapToUser(document: UserDocument): User {
-    return User.create({
+    const base = {
       id: document.id,
-      email: document.email ? Email.create(document.email) : undefined,
       password: document.password,
-      deleted: document.deleted,
       name: document.name,
       phoneNumber: document.phoneNumber
         ? UserPhoneNumber.create(document.phoneNumber)
@@ -35,7 +33,11 @@ export class MongoUserRepository implements UserRepository {
             document.location.coordinates[1],
           )
         : undefined,
-    });
+    };
+
+    return document.deleted
+      ? User.create({ ...base, deleted: true })
+      : User.create({ ...base, email: Email.create(document.email) });
   }
 
   async getById(id: string): Promise<User> {
@@ -51,7 +53,6 @@ export class MongoUserRepository implements UserRepository {
   }
 
   async getByEmail(email: string): Promise<User> {
-    // Deleted users have no email; a missing one must never match them.
     if (!email) return null;
 
     const document = await this.userModel.findOne({ email });

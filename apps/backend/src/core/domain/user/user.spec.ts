@@ -154,4 +154,27 @@ describe('User Entity', () => {
       expect(User.create(attributes).deleted).toBe(false);
     });
   });
+
+  describe('role getters', () => {
+    it('are false for a user without a role', () => {
+      const user = User.create(attributes);
+
+      expect(user.isOwner).toBe(false);
+      expect(user.isAdopter).toBe(false);
+    });
+
+    it('reflect the assigned role', () => {
+      const owner = User.create({
+        ...attributes,
+        role: UserRole.create(UserRoles.Owner),
+      });
+      const adopter = User.create({
+        ...attributes,
+        role: UserRole.create(UserRoles.Adopter),
+      });
+
+      expect([owner.isOwner, owner.isAdopter]).toEqual([true, false]);
+      expect([adopter.isOwner, adopter.isAdopter]).toEqual([false, true]);
+    });
+  });
 });

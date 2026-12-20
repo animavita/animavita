@@ -137,7 +137,7 @@ describe('DeleteAccount', () => {
       await sessionRepository.store(UserSession.create(ownerId, 'token'));
 
       await expect(
-        deleteAccount.execute({ password: 'nope' }, ownerId),
+        deleteAccount.execute({ userId: ownerId, password: 'nope' }),
       ).rejects.toThrow('Wrong password');
 
       expect((await userRepository.getById(ownerId)).deleted).toBe(false);
@@ -153,7 +153,7 @@ describe('DeleteAccount', () => {
       const ownerId = await createUser('owner');
 
       await expect(
-        deleteAccount.execute({ password: undefined }, ownerId),
+        deleteAccount.execute({ userId: ownerId, password: undefined }),
       ).rejects.toThrow('Wrong password');
     });
   });
@@ -161,7 +161,7 @@ describe('DeleteAccount', () => {
   describe('when the user does not exist', () => {
     it('throws NotFoundError', async () => {
       await expect(
-        deleteAccount.execute({ password: PASSWORD }, 'invalid-id'),
+        deleteAccount.execute({ userId: 'invalid-id', password: PASSWORD }),
       ).rejects.toThrow('User not found');
     });
   });
@@ -169,10 +169,10 @@ describe('DeleteAccount', () => {
   describe('when the account is already deleted', () => {
     it('throws NotFoundError', async () => {
       const adopterId = await createUser('adopter');
-      await deleteAccount.execute({ password: PASSWORD }, adopterId);
+      await deleteAccount.execute({ userId: adopterId, password: PASSWORD });
 
       await expect(
-        deleteAccount.execute({ password: PASSWORD }, adopterId),
+        deleteAccount.execute({ userId: adopterId, password: PASSWORD }),
       ).rejects.toThrow('User not found');
     });
   });
@@ -181,7 +181,7 @@ describe('DeleteAccount', () => {
     it('anonymizes the user and keeps the row', async () => {
       const adopterId = await createUser('adopter');
 
-      await deleteAccount.execute({ password: PASSWORD }, adopterId);
+      await deleteAccount.execute({ userId: adopterId, password: PASSWORD });
 
       const user = await userRepository.getById(adopterId);
       expect(user.deleted).toBe(true);
@@ -201,7 +201,7 @@ describe('DeleteAccount', () => {
         UserSession.create(adopterId, 'two'),
       );
 
-      await deleteAccount.execute({ password: PASSWORD }, adopterId);
+      await deleteAccount.execute({ userId: adopterId, password: PASSWORD });
 
       expect(await sessionRepository.getById(first)).toBeNull();
       expect(await sessionRepository.getById(second)).toBeNull();
@@ -214,7 +214,7 @@ describe('DeleteAccount', () => {
         UserSession.create(otherId, 'other'),
       );
 
-      await deleteAccount.execute({ password: PASSWORD }, adopterId);
+      await deleteAccount.execute({ userId: adopterId, password: PASSWORD });
 
       expect(await sessionRepository.getById(otherSession)).not.toBeNull();
     });
@@ -223,7 +223,7 @@ describe('DeleteAccount', () => {
       const email = 'again@email.com';
       const adopterId = await createUser('adopter', email);
 
-      await deleteAccount.execute({ password: PASSWORD }, adopterId);
+      await deleteAccount.execute({ userId: adopterId, password: PASSWORD });
 
       await expect(
         userService.create(userFactory.build({ email })),
@@ -234,7 +234,7 @@ describe('DeleteAccount', () => {
       const email = 'gone@email.com';
       const adopterId = await createUser('adopter', email);
 
-      await deleteAccount.execute({ password: PASSWORD }, adopterId);
+      await deleteAccount.execute({ userId: adopterId, password: PASSWORD });
 
       await expect(
         signIn.execute({ email, password: PASSWORD }),
@@ -244,7 +244,7 @@ describe('DeleteAccount', () => {
     it('does not let a missing email sign in as the deleted user', async () => {
       const adopterId = await createUser('adopter');
 
-      await deleteAccount.execute({ password: PASSWORD }, adopterId);
+      await deleteAccount.execute({ userId: adopterId, password: PASSWORD });
 
       await expect(
         signIn.execute({ email: undefined, password: '' }),
@@ -259,7 +259,7 @@ describe('DeleteAccount', () => {
       const adopterId = await createUser('adopter');
       const requestId = await requestPet(petId, adopterId);
 
-      await deleteAccount.execute({ password: PASSWORD }, ownerId);
+      await deleteAccount.execute({ userId: ownerId, password: PASSWORD });
 
       const request = await adoptionRequestRepository.getById(requestId);
       expect(request.status).toBe('denied');
@@ -280,7 +280,7 @@ describe('DeleteAccount', () => {
         cancelledAdopter,
       );
 
-      await deleteAccount.execute({ password: PASSWORD }, ownerId);
+      await deleteAccount.execute({ userId: ownerId, password: PASSWORD });
 
       const denied = await adoptionRequestRepository.getById(deniedId);
       expect(denied.status).toBe('denied');
@@ -300,7 +300,7 @@ describe('DeleteAccount', () => {
       const otherOwnerId = await createUser('owner');
       await postPet(otherOwnerId, ['http://s3/uploads/not-mine.jpg']);
 
-      await deleteAccount.execute({ password: PASSWORD }, ownerId);
+      await deleteAccount.execute({ userId: ownerId, password: PASSWORD });
 
       expect(storage.deleteByUrls).toHaveBeenCalledTimes(1);
       expect([...storage.deleteByUrls.mock.calls[0][0]].sort()).toEqual([
@@ -315,7 +315,7 @@ describe('DeleteAccount', () => {
       const otherOwnerId = await createUser('owner');
       const otherPetId = await postPet(otherOwnerId);
 
-      await deleteAccount.execute({ password: PASSWORD }, ownerId);
+      await deleteAccount.execute({ userId: ownerId, password: PASSWORD });
 
       expect(await petRepository.getById(otherPetId)).not.toBeNull();
     });
@@ -328,7 +328,7 @@ describe('DeleteAccount', () => {
       const adopterId = await createUser('adopter');
       const requestId = await requestPet(petId, adopterId);
 
-      await deleteAccount.execute({ password: PASSWORD }, adopterId);
+      await deleteAccount.execute({ userId: adopterId, password: PASSWORD });
 
       const request = await adoptionRequestRepository.getById(requestId);
       expect(request.status).toBe('cancelled');
@@ -342,7 +342,7 @@ describe('DeleteAccount', () => {
       const requestId = await requestPet(petId, adopterId);
       await denyAdoptionRequest.execute({ requestId }, ownerId);
 
-      await deleteAccount.execute({ password: PASSWORD }, adopterId);
+      await deleteAccount.execute({ userId: adopterId, password: PASSWORD });
 
       const request = await adoptionRequestRepository.getById(requestId);
       expect(request.status).toBe('denied');
@@ -356,7 +356,7 @@ describe('DeleteAccount', () => {
       const adopterId = await createUser('adopter');
       await requestPet(petId, adopterId);
 
-      await deleteAccount.execute({ password: PASSWORD }, adopterId);
+      await deleteAccount.execute({ userId: adopterId, password: PASSWORD });
 
       const [request] = await adoptionRequestDao.getByOwner(ownerId);
       expect(request.adopter).toEqual({

@@ -68,7 +68,7 @@ export class AuthController {
     @Body() { password }: DeleteAccountRequest,
     @User() { sub }: JwtPayload,
   ) {
-    await this.deleteAccount.execute({ password }, sub);
+    await this.deleteAccount.execute({ userId: sub, password });
   }
 
   @UseInterceptors(ClassSerializerInterceptor)

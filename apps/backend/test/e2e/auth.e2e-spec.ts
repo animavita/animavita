@@ -15,6 +15,8 @@ import SignIn from '../../src/core/application/usecases/common/sign-in/sign-in';
 import UserSessionRepository, {
   USER_SESSION_REPOSITORY,
 } from '../../src/core/application/repositories/user-session.repository';
+import { STORAGE_PROVIDER } from '../../src/core/application/services/storage-provider.service';
+import { createFakeStorage } from '../utils/fake-storage';
 
 const setup = async () => {
   const moduleFixture: TestingModule = await Test.createTestingModule({
@@ -24,7 +26,10 @@ const setup = async () => {
       AuthModule,
       ConfigModule.forRoot({ isGlobal: true }),
     ],
-  }).compile();
+  })
+    .overrideProvider(STORAGE_PROVIDER)
+    .useValue(createFakeStorage())
+    .compile();
 
   const app = moduleFixture.createNestApplication();
   const service = moduleFixture.get<AuthService>(AuthService);

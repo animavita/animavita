@@ -19,6 +19,7 @@ Other people see **Deleted user** wherever the account appeared. The API sends `
 ## Consequences
 
 - Code that reads a User must cope with a missing name and email. Anything that looks a User up by email must refuse a missing email, because a missing value would otherwise match every deleted User.
+- The email is removed from the row, not set to an empty string. If a unique index on `email` is ever added, it must be partial (only rows that have an email), or a second deleted User would collide with the first.
 - The password is checked in the usecase. A wrong one is an `UnauthorizedError` and nothing changes.
 - The User row is written last. Every earlier step is safe to repeat, so a failure partway leaves the person able to sign in and try again.
 - An access token already issued keeps working until it expires, because it is not tied to a session. It cannot refresh, and the account has nothing left in it.

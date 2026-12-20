@@ -29,7 +29,6 @@ export type DenialReasonType =
 type AdoptionRequestParty = {
   id: string;
   name: string;
-  /** The account was deleted; `name` is blank. Show "Deleted user". */
   deleted: boolean;
 };
 

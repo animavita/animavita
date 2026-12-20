@@ -94,7 +94,7 @@ export class S3StorageProvider implements StorageProvider {
       .map((url) => this.keyFromUrl(url))
       .filter((key): key is string => key !== null);
 
-    // DeleteObjects takes at most 1000 keys per call.
+    // DeleteObjects accepts at most 1000 keys.
     for (let i = 0; i < keys.length; i += 1000) {
       await this.s3Client.send(
         new DeleteObjectsCommand({
@@ -108,7 +108,6 @@ export class S3StorageProvider implements StorageProvider {
     }
   }
 
-  /** The inverse of buildFileUrl. Returns null for a URL that isn't ours. */
   private keyFromUrl(url: string): string | null {
     let parsed: URL;
 

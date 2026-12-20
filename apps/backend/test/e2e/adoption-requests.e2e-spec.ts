@@ -23,6 +23,8 @@ import {
   AdoptionRequestDocument,
   MongoAdoptionRequest,
 } from '../../src/infra/mongo/schemas/adoption-request.schema';
+import { STORAGE_PROVIDER } from '../../src/core/application/services/storage-provider.service';
+import { createFakeStorage } from '../utils/fake-storage';
 
 const setup = async () => {
   const moduleFixture: TestingModule = await Test.createTestingModule({
@@ -33,7 +35,10 @@ const setup = async () => {
       PetModule,
       ConfigModule.forRoot({ isGlobal: true }),
     ],
-  }).compile();
+  })
+    .overrideProvider(STORAGE_PROVIDER)
+    .useValue(createFakeStorage())
+    .compile();
 
   const app = moduleFixture.createNestApplication();
   app.useGlobalInterceptors(new ErrorMapperInterceptor());
