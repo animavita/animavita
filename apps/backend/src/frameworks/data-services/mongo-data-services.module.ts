@@ -34,6 +34,14 @@ import { ADOPTION_REQUEST_REPOSITORY } from '../../core/application/repositories
 import { MongoAdoptionRequestRepository } from '../../infra/repositories/mongo-adoption-request.repository';
 import { ADOPTION_REQUEST_DAO } from '../../core/application/dao/adoption-request.dao';
 import { MongoAdoptionRequestDAO } from '../../infra/dao/mongo-adoption-request.dao';
+import {
+  MongoReport,
+  ReportSchema,
+} from '../../infra/mongo/schemas/report.schema';
+import { REPORT_REPOSITORY } from '../../core/application/repositories/report.repository';
+import { MongoReportRepository } from '../../infra/repositories/mongo-report.repository';
+import { REPORT_DAO } from '../../core/application/dao/report.dao';
+import { MongoReportDAO } from '../../infra/dao/mongo-report.dao';
 
 @Module({
   imports: [
@@ -43,6 +51,7 @@ import { MongoAdoptionRequestDAO } from '../../infra/dao/mongo-adoption-request.
       { name: MongoUserV2.name, schema: UserSchemaV2 },
       { name: MongoUserSession.name, schema: UserSessionSchema },
       { name: MongoAdoptionRequest.name, schema: AdoptionRequestSchema },
+      { name: MongoReport.name, schema: ReportSchema },
     ]),
 
     MongooseModule.forRootAsync({
@@ -86,6 +95,14 @@ import { MongoAdoptionRequestDAO } from '../../infra/dao/mongo-adoption-request.
       provide: ADOPTION_REQUEST_DAO,
       useClass: MongoAdoptionRequestDAO,
     },
+    {
+      provide: REPORT_REPOSITORY,
+      useClass: MongoReportRepository,
+    },
+    {
+      provide: REPORT_DAO,
+      useClass: MongoReportDAO,
+    },
   ],
   exports: [
     UserRepository,
@@ -95,6 +112,8 @@ import { MongoAdoptionRequestDAO } from '../../infra/dao/mongo-adoption-request.
     USER_SESSION_REPOSITORY,
     ADOPTION_REQUEST_REPOSITORY,
     ADOPTION_REQUEST_DAO,
+    REPORT_REPOSITORY,
+    REPORT_DAO,
   ],
 })
 export class MongoDataServicesModule {}
