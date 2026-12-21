@@ -114,6 +114,18 @@ describe('Delete account screen', () => {
     expect(body).toEqual({ password: 'Password123' });
   });
 
+  it('shows and hides the password', () => {
+    renderWithProviders(<DeleteAccountScreen />);
+
+    expect(screen.getByPlaceholderText('Senha')).toHaveProp('secureTextEntry', true);
+
+    fireEvent.press(screen.getByLabelText('Mostrar senha'));
+    expect(screen.getByPlaceholderText('Senha')).toHaveProp('secureTextEntry', false);
+
+    fireEvent.press(screen.getByLabelText('Ocultar senha'));
+    expect(screen.getByPlaceholderText('Senha')).toHaveProp('secureTextEntry', true);
+  });
+
   it('goes back without deleting when the user cancels', () => {
     renderWithProviders(<DeleteAccountScreen />);
 

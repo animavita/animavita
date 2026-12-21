@@ -284,7 +284,8 @@
   "DELETED_USER": "Usuário excluído",
   "DELETE_ACCOUNT": {
     "TITLE": "Excluir conta",
-    "INTRO": "Isso não pode ser desfeito. Veja o que vai acontecer:",
+    "INTRO": "Essa ação é permanente e não pode ser desfeita.",
+    "CONSEQUENCES_TITLE": "O que vai acontecer",
     "CONSEQUENCES": {
       "EVERYONE_PERSONAL_DATA": "Seus dados pessoais serão apagados: nome, e-mail, telefone, localização e foto.",
       "EVERYONE_DELETED_USER": "As outras pessoas verão \"Usuário excluído\" no lugar do seu nome.",
@@ -296,6 +297,8 @@
     },
     "PASSWORD_LABEL": "Digite sua senha para confirmar",
     "PASSWORD_PLACEHOLDER": "Senha",
+    "SHOW_PASSWORD": "Mostrar senha",
+    "HIDE_PASSWORD": "Ocultar senha",
     "WRONG_PASSWORD": "Senha incorreta.",
     "ERROR": "Não foi possível excluir sua conta. Tente novamente.",
     "CONFIRM": "Excluir minha conta",
