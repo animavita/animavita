@@ -1,7 +1,6 @@
 import { SignUpRequest, UserType } from '@animavita/types';
 import { signUpValidationSchema } from '@animavita/validation-schemas';
 import { joiResolver } from '@hookform/resolvers/joi';
-import { isAxiosError } from 'axios';
 import { Button, Checkbox, FormControl, Stack, Text, useToast } from 'native-base';
 import { FormProvider, useController, useForm, useFormContext } from 'react-hook-form';
 import { KeyboardAvoidingView } from 'react-native';
@@ -15,6 +14,11 @@ import { useNavigation } from '@/navigation/use-navigation';
 
 // making location optional since it's gonna be provided in another screen
 const signupSchema = signUpValidationSchema.fork(['location'], (schema) => schema.optional());
+
+const ERROR_KEYS = {
+  EMAIL_TAKEN: 'SIGN_UP.FORM_ERROR_MESSAGES.EMAIL_TAKEN',
+  GENERIC: 'SIGN_UP.FORM_ERROR_MESSAGES.GENERIC',
+} as const;
 
 type SignUpFormValues = Partial<UserType> & { acceptedTerms?: boolean };
 
@@ -73,21 +77,13 @@ const Form = () => {
       return;
     }
 
-    try {
-      await registerUser(user);
-    } catch (error) {
-      const emailTaken = isAxiosError(error) && error.response?.status === 409;
+    const error = await registerUser(user);
 
-      if (emailTaken) signupForm.setError('email', { type: 'taken' });
+    if (!error) return;
 
-      toast.show({
-        description: t(
-          emailTaken
-            ? 'SIGN_UP.FORM_ERROR_MESSAGES.EMAIL_TAKEN'
-            : 'SIGN_UP.FORM_ERROR_MESSAGES.GENERIC'
-        ),
-      });
-    }
+    if (error === 'EMAIL_TAKEN') signupForm.setError('email', { type: 'taken' });
+
+    toast.show({ description: t(ERROR_KEYS[error]) });
   };
 
   return (
