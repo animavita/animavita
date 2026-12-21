@@ -6,8 +6,10 @@ import {
 } from '../../../../../../test/utils/in-memory-mongo';
 import { userFactory } from '../../../../../../test/factories/user';
 import { adoptionFactory } from '../../../../../../test/factories/adoption';
-import { UserService } from '../../../../../user/user.service';
 import CancelAdoptionRequest from './cancel-adoption-request';
+import SignUp from '../../common/sign-up/sign-up';
+import { PASSWORD_HASHER } from '../../../../domain/services/hasher.service';
+import { Argon2Hasher } from '../../../../../auth/argon2-password-hasher';
 import DenyAdoptionRequest from '../../owner/deny-adoption-request/deny-adoption-request';
 import RequestPetAdoption from '../request-pet-adoption/request-pet-adoption';
 import CompleteSignUp from '../../common/complete-sign-up/complete-sign-up';
@@ -23,24 +25,25 @@ describe('CancelAdoptionRequest', () => {
   let requestPetAdoption: RequestPetAdoption;
   let completeSignUp: CompleteSignUp;
   let postPetForAdoption: PostPetForAdoption;
-  let userService: UserService;
+  let signUp: SignUp;
   let adoptionRequestRepository: AdoptionRequestRepository;
 
   beforeEach(async () => {
     const fixture: TestingModule = await Test.createTestingModule({
       imports: [TestMongoDataServicesModule],
       providers: [
-        UserService,
+        SignUp,
         CancelAdoptionRequest,
         DenyAdoptionRequest,
         RequestPetAdoption,
         PostPetForAdoption,
         CompleteSignUp,
+        { provide: PASSWORD_HASHER, useClass: Argon2Hasher },
       ],
     }).compile();
 
     app = fixture.createNestApplication();
-    userService = fixture.get(UserService);
+    signUp = fixture.get(SignUp);
     cancelAdoptionRequest = fixture.get(CancelAdoptionRequest);
     denyAdoptionRequest = fixture.get(DenyAdoptionRequest);
     requestPetAdoption = fixture.get(RequestPetAdoption);
@@ -59,7 +62,10 @@ describe('CancelAdoptionRequest', () => {
   });
 
   const createUser = async (role: 'owner' | 'adopter') => {
-    const { id } = await userService.create(userFactory.build());
+    const { id } = await signUp.execute({
+      ...userFactory.build(),
+      acceptedTerms: true,
+    });
     await completeSignUp.execute(id, { role });
     return id;
   };

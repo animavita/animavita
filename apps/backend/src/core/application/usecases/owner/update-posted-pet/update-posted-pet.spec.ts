@@ -5,8 +5,10 @@ import {
   TestMongoDataServicesModule,
 } from '../../../../../../test/utils/in-memory-mongo';
 import { user1Mock, user2Mock } from '../../../../../../test/mocks/adoptions';
-import { UserService } from '../../../../../user/user.service';
 import PostPetForAdoption from '../post-pet-for-adoption/post-pet-for-adoption';
+import SignUp from '../../common/sign-up/sign-up';
+import { PASSWORD_HASHER } from '../../../../domain/services/hasher.service';
+import { Argon2Hasher } from '../../../../../auth/argon2-password-hasher';
 import GetPet from '../get-pet/get-pet';
 import UpdatePostedPet from './update-posted-pet';
 import { adoptionFactory as petFactory } from '../../../../../../test/factories/adoption';
@@ -20,10 +22,10 @@ describe('UpdatePostedPet', () => {
   let updatePostedPet: UpdatePostedPet;
   let completeSignUp: CompleteSignUp;
   let getPet: GetPet;
-  let userService: UserService;
+  let signUp: SignUp;
 
   const createOwner = async (user: UserType) => {
-    const created = await userService.create(user);
+    const created = await signUp.execute({ ...user, acceptedTerms: true });
     await completeSignUp.execute(created.id, {
       role: 'owner',
     });
@@ -34,16 +36,17 @@ describe('UpdatePostedPet', () => {
     const fixture: TestingModule = await Test.createTestingModule({
       imports: [TestMongoDataServicesModule],
       providers: [
-        UserService,
+        SignUp,
         PostPetForAdoption,
         UpdatePostedPet,
         GetPet,
         CompleteSignUp,
+        { provide: PASSWORD_HASHER, useClass: Argon2Hasher },
       ],
     }).compile();
 
     app = fixture.createNestApplication();
-    userService = fixture.get<UserService>(UserService);
+    signUp = fixture.get<SignUp>(SignUp);
     postPetForAdoption = fixture.get<PostPetForAdoption>(PostPetForAdoption);
     updatePostedPet = fixture.get<UpdatePostedPet>(UpdatePostedPet);
     completeSignUp = fixture.get<CompleteSignUp>(CompleteSignUp);

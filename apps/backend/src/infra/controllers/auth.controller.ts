@@ -14,7 +14,10 @@ import {
   DeleteAccountRequest,
   SignInRequest,
 } from '@animavita/types';
-import { AuthService, SignUpBody } from '../../auth/auth.service';
+import { AuthService } from '../../auth/auth.service';
+import SignUp, {
+  Input as SignUpInput,
+} from '../../core/application/usecases/common/sign-up/sign-up';
 import { JwtPayload } from '../../auth/strategies/accessToken.strategy';
 import { RefreshPayload } from '../../auth/strategies/refreshToken.strategy';
 import { User } from '../../decorators/user.decorator';
@@ -29,6 +32,7 @@ import DeleteAccount from '../../core/application/usecases/common/delete-account
 export class AuthController {
   constructor(
     private readonly authService: AuthService,
+    private readonly signUpUsecase: SignUp,
     private readonly signIn: SignIn,
     private readonly getCurrentUserInfo: GetCurrentUserInfo,
     private readonly completeSignUp: CompleteSignUp,
@@ -36,8 +40,8 @@ export class AuthController {
   ) {}
 
   @Post('signUp')
-  async signUp(@Body() user: SignUpBody) {
-    await this.authService.signUp(user);
+  async signUp(@Body() user: SignUpInput) {
+    await this.signUpUsecase.execute(user);
     return await this.signIn.execute({
       email: user.email,
       password: user.password,

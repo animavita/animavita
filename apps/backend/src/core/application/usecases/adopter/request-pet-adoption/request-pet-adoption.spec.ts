@@ -6,8 +6,10 @@ import {
 } from '../../../../../../test/utils/in-memory-mongo';
 import { userFactory } from '../../../../../../test/factories/user';
 import { adoptionFactory } from '../../../../../../test/factories/adoption';
-import { UserService } from '../../../../../user/user.service';
 import RequestPetAdoption from './request-pet-adoption';
+import SignUp from '../../common/sign-up/sign-up';
+import { PASSWORD_HASHER } from '../../../../domain/services/hasher.service';
+import { Argon2Hasher } from '../../../../../auth/argon2-password-hasher';
 import CompleteSignUp from '../../common/complete-sign-up/complete-sign-up';
 import PostPetForAdoption from '../../owner/post-pet-for-adoption/post-pet-for-adoption';
 import AdoptionRequestRepository, {
@@ -19,22 +21,23 @@ describe('RequestPetAdoption', () => {
   let requestPetAdoption: RequestPetAdoption;
   let completeSignUp: CompleteSignUp;
   let postPetForAdoption: PostPetForAdoption;
-  let userService: UserService;
+  let signUp: SignUp;
   let adoptionRequestRepository: AdoptionRequestRepository;
 
   beforeEach(async () => {
     const fixture: TestingModule = await Test.createTestingModule({
       imports: [TestMongoDataServicesModule],
       providers: [
-        UserService,
+        SignUp,
         RequestPetAdoption,
         PostPetForAdoption,
         CompleteSignUp,
+        { provide: PASSWORD_HASHER, useClass: Argon2Hasher },
       ],
     }).compile();
 
     app = fixture.createNestApplication();
-    userService = fixture.get<UserService>(UserService);
+    signUp = fixture.get<SignUp>(SignUp);
     requestPetAdoption = fixture.get<RequestPetAdoption>(RequestPetAdoption);
     completeSignUp = fixture.get<CompleteSignUp>(CompleteSignUp);
     postPetForAdoption = fixture.get<PostPetForAdoption>(PostPetForAdoption);
@@ -56,7 +59,10 @@ describe('RequestPetAdoption', () => {
   describe('when the user is not an adopter', () => {
     it('throws an error', async () => {
       const ownerData = userFactory.build();
-      const { id: ownerId } = await userService.create(ownerData);
+      const { id: ownerId } = await signUp.execute({
+        ...ownerData,
+        acceptedTerms: true,
+      });
       await completeSignUp.execute(ownerId, { role: 'owner' });
 
       await expect(
@@ -68,7 +74,10 @@ describe('RequestPetAdoption', () => {
   describe('when the pet does not exist', () => {
     it('throws an error', async () => {
       const adopterData = userFactory.build();
-      const { id: adopterId } = await userService.create(adopterData);
+      const { id: adopterId } = await signUp.execute({
+        ...adopterData,
+        acceptedTerms: true,
+      });
       await completeSignUp.execute(adopterId, { role: 'adopter' });
 
       await expect(
@@ -80,14 +89,20 @@ describe('RequestPetAdoption', () => {
   describe('when the user already requested this pet', () => {
     it('throws an error', async () => {
       const ownerData = userFactory.build();
-      const { id: ownerId } = await userService.create(ownerData);
+      const { id: ownerId } = await signUp.execute({
+        ...ownerData,
+        acceptedTerms: true,
+      });
       await completeSignUp.execute(ownerId, { role: 'owner' });
 
       const petData = adoptionFactory.build();
       const { id: petId } = await postPetForAdoption.execute(petData, ownerId);
 
       const adopterData = userFactory.build();
-      const { id: adopterId } = await userService.create(adopterData);
+      const { id: adopterId } = await signUp.execute({
+        ...adopterData,
+        acceptedTerms: true,
+      });
       await completeSignUp.execute(adopterId, { role: 'adopter' });
 
       await requestPetAdoption.execute({ petId }, adopterId);
@@ -101,14 +116,20 @@ describe('RequestPetAdoption', () => {
   describe('when the request is valid', () => {
     it('creates an adoption request', async () => {
       const ownerData = userFactory.build();
-      const { id: ownerId } = await userService.create(ownerData);
+      const { id: ownerId } = await signUp.execute({
+        ...ownerData,
+        acceptedTerms: true,
+      });
       await completeSignUp.execute(ownerId, { role: 'owner' });
 
       const petData = adoptionFactory.build();
       const { id: petId } = await postPetForAdoption.execute(petData, ownerId);
 
       const adopterData = userFactory.build();
-      const { id: adopterId } = await userService.create(adopterData);
+      const { id: adopterId } = await signUp.execute({
+        ...adopterData,
+        acceptedTerms: true,
+      });
       await completeSignUp.execute(adopterId, { role: 'adopter' });
 
       const { id } = await requestPetAdoption.execute({ petId }, adopterId);

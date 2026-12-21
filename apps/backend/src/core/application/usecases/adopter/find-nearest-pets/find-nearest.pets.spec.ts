@@ -4,7 +4,9 @@ import {
   closeInMongodConnection,
   TestMongoDataServicesModule,
 } from '../../../../../../test/utils/in-memory-mongo';
-import { UserService } from '../../../../../user/user.service';
+import SignUp from '../../common/sign-up/sign-up';
+import { PASSWORD_HASHER } from '../../../../domain/services/hasher.service';
+import { Argon2Hasher } from '../../../../../auth/argon2-password-hasher';
 import PostPetForAdoption from '../../owner/post-pet-for-adoption/post-pet-for-adoption';
 import FindNearestPets from '../../adopter/find-nearest-pets/find-nearest-pets';
 import RequestPetAdoption from '../../adopter/request-pet-adoption/request-pet-adoption';
@@ -44,10 +46,10 @@ describe.only('FindNearestPets', () => {
   let requestPetAdoption: RequestPetAdoption;
   let cancelAdoptionRequest: CancelAdoptionRequest;
   let completeSignUp: CompleteSignUp;
-  let userService: UserService;
+  let signUp: SignUp;
 
   const createOwner = async (user: UserType) => {
-    const created = await userService.create(user);
+    const created = await signUp.execute({ ...user, acceptedTerms: true });
     await completeSignUp.execute(created.id, {
       role: 'owner',
     });
@@ -55,7 +57,7 @@ describe.only('FindNearestPets', () => {
   };
 
   const createAdopter = async (user: UserType) => {
-    const created = await userService.create(user);
+    const created = await signUp.execute({ ...user, acceptedTerms: true });
     await completeSignUp.execute(created.id, {
       role: 'adopter',
     });
@@ -66,17 +68,18 @@ describe.only('FindNearestPets', () => {
     const fixture: TestingModule = await Test.createTestingModule({
       imports: [TestMongoDataServicesModule],
       providers: [
-        UserService,
+        SignUp,
         PostPetForAdoption,
         FindNearestPets,
         RequestPetAdoption,
         CancelAdoptionRequest,
         CompleteSignUp,
+        { provide: PASSWORD_HASHER, useClass: Argon2Hasher },
       ],
     }).compile();
 
     app = fixture.createNestApplication();
-    userService = fixture.get<UserService>(UserService);
+    signUp = fixture.get<SignUp>(SignUp);
     postPetForAdoption = fixture.get<PostPetForAdoption>(PostPetForAdoption);
     findNearestPets = fixture.get<FindNearestPets>(FindNearestPets);
     requestPetAdoption = fixture.get<RequestPetAdoption>(RequestPetAdoption);
@@ -202,7 +205,8 @@ describe.only('FindNearestPets', () => {
     let adopterId: string;
 
     beforeEach(async () => {
-      adopterId = (await userService.create(adopter)).id;
+      adopterId = (await signUp.execute({ ...adopter, acceptedTerms: true }))
+        .id;
     });
 
     it('returns an empty list', async () => {

@@ -7,6 +7,7 @@ import { UserModule } from './user.module';
 import { StorageModule } from './storage.module';
 import { AuthController } from '../infra/controllers/auth.controller';
 import SignIn from '../core/application/usecases/common/sign-in/sign-in';
+import SignUp from '../core/application/usecases/common/sign-up/sign-up';
 import { PASSWORD_HASHER } from '../core/domain/services/hasher.service';
 import { Argon2Hasher } from '../auth/argon2-password-hasher';
 import { TOKEN_SERVICE } from '../core/application/services/token.service';
@@ -32,6 +33,7 @@ import { PhoneNumberController } from '../infra/controllers/phone-number.control
       useClass: NestJwtTokenService,
     },
     SignIn,
+    SignUp,
     GetCurrentUserInfo,
     CompleteSignUp,
     DeleteAccount,

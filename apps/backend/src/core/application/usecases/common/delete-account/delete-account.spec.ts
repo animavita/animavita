@@ -1,14 +1,13 @@
 import { INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
-import { hash } from 'argon2';
 import {
   closeInMongodConnection,
   TestMongoDataServicesModule,
 } from '../../../../../../test/utils/in-memory-mongo';
 import { userFactory } from '../../../../../../test/factories/user';
 import { adoptionFactory } from '../../../../../../test/factories/adoption';
-import { UserService } from '../../../../../user/user.service';
 import DeleteAccount from './delete-account';
+import SignUp from '../sign-up/sign-up';
 import CompleteSignUp from '../complete-sign-up/complete-sign-up';
 import PostPetForAdoption from '../../owner/post-pet-for-adoption/post-pet-for-adoption';
 import RequestPetAdoption from '../../adopter/request-pet-adoption/request-pet-adoption';
@@ -43,7 +42,7 @@ describe('DeleteAccount', () => {
   let app: INestApplication;
   let deleteAccount: DeleteAccount;
   let signIn: SignIn;
-  let userService: UserService;
+  let signUp: SignUp;
   let completeSignUp: CompleteSignUp;
   let postPetForAdoption: PostPetForAdoption;
   let requestPetAdoption: RequestPetAdoption;
@@ -66,7 +65,7 @@ describe('DeleteAccount', () => {
     const fixture: TestingModule = await Test.createTestingModule({
       imports: [TestMongoDataServicesModule],
       providers: [
-        UserService,
+        SignUp,
         DeleteAccount,
         CompleteSignUp,
         PostPetForAdoption,
@@ -89,7 +88,7 @@ describe('DeleteAccount', () => {
     app = fixture.createNestApplication();
     deleteAccount = fixture.get(DeleteAccount);
     signIn = fixture.get(SignIn);
-    userService = fixture.get(UserService);
+    signUp = fixture.get(SignUp);
     completeSignUp = fixture.get(CompleteSignUp);
     postPetForAdoption = fixture.get(PostPetForAdoption);
     requestPetAdoption = fixture.get(RequestPetAdoption);
@@ -110,12 +109,13 @@ describe('DeleteAccount', () => {
   });
 
   const createUser = async (role: 'owner' | 'adopter', email?: string) => {
-    const { id } = await userService.create(
-      userFactory.build({
-        password: await hash(PASSWORD),
+    const { id } = await signUp.execute({
+      ...userFactory.build({
+        password: PASSWORD,
         ...(email && { email }),
       }),
-    );
+      acceptedTerms: true,
+    });
     await completeSignUp.execute(id, { role });
     return id;
   };
@@ -225,9 +225,12 @@ describe('DeleteAccount', () => {
 
       await deleteAccount.execute({ userId: adopterId, password: PASSWORD });
 
-      await expect(
-        userService.create(userFactory.build({ email })),
-      ).resolves.toMatchObject({ email });
+      const { id } = await signUp.execute({
+        ...userFactory.build({ email }),
+        acceptedTerms: true,
+      });
+
+      expect((await userRepository.getById(id)).email).toBe(email);
     });
 
     it('can no longer sign in', async () => {

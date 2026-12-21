@@ -12,7 +12,7 @@ import {
 import { AuthModule } from '../../src/modules/auth.module';
 import { UserModule } from '../../src/modules/user.module';
 import { PetModule } from '../../src/modules/pet.module';
-import { AuthService } from '../../src/auth/auth.service';
+import SignUp from '../../src/core/application/usecases/common/sign-up/sign-up';
 import SignIn from '../../src/core/application/usecases/common/sign-in/sign-in';
 import { userFactory } from '../factories/user';
 import { adoptionFactory } from '../factories/adoption';
@@ -43,7 +43,7 @@ const setup = async () => {
   const app = moduleFixture.createNestApplication();
   app.useGlobalInterceptors(new ErrorMapperInterceptor());
 
-  const authService = moduleFixture.get<AuthService>(AuthService);
+  const signUpUsecase = moduleFixture.get<SignUp>(SignUp);
   const signInUsecase = moduleFixture.get<SignIn>(SignIn);
   const completeSignUp = moduleFixture.get<CompleteSignUp>(CompleteSignUp);
   const postPetForAdoption =
@@ -56,7 +56,7 @@ const setup = async () => {
 
   return {
     app,
-    authService,
+    signUpUsecase,
     signInUsecase,
     completeSignUp,
     postPetForAdoption,
@@ -65,7 +65,7 @@ const setup = async () => {
 };
 
 const createOwnerWithPet = async (
-  authService: AuthService,
+  signUpUsecase: SignUp,
   signInUsecase: SignIn,
   completeSignUp: CompleteSignUp,
   postPetForAdoption: PostPetForAdoption,
@@ -73,7 +73,7 @@ const createOwnerWithPet = async (
 ) => {
   const ownerData = userFactory.build({ phoneNumber });
 
-  const { id: ownerId } = await authService.signUp({
+  const { id: ownerId } = await signUpUsecase.execute({
     ...ownerData,
     acceptedTerms: true,
   });
@@ -91,14 +91,14 @@ const createOwnerWithPet = async (
 };
 
 const createAdopter = async (
-  authService: AuthService,
+  signUpUsecase: SignUp,
   signInUsecase: SignIn,
   completeSignUp: CompleteSignUp,
   phoneNumber?: string,
 ) => {
   const adopterData = userFactory.build({ phoneNumber });
 
-  const { id: adopterId } = await authService.signUp({
+  const { id: adopterId } = await signUpUsecase.execute({
     ...adopterData,
     acceptedTerms: true,
   });
@@ -139,20 +139,20 @@ describe('Adoption Requests (e2e)', () => {
     it('allows adopter to request pet adoption', async () => {
       const {
         app,
-        authService,
+        signUpUsecase,
         signInUsecase,
         completeSignUp,
         postPetForAdoption,
       } = await setup();
 
       const { petId } = await createOwnerWithPet(
-        authService,
+        signUpUsecase,
         signInUsecase,
         completeSignUp,
         postPetForAdoption,
       );
       const { adopterToken } = await createAdopter(
-        authService,
+        signUpUsecase,
         signInUsecase,
         completeSignUp,
       );
@@ -172,20 +172,20 @@ describe('Adoption Requests (e2e)', () => {
     it('prevents duplicate requests from the same adopter', async () => {
       const {
         app,
-        authService,
+        signUpUsecase,
         signInUsecase,
         completeSignUp,
         postPetForAdoption,
       } = await setup();
 
       const { petId } = await createOwnerWithPet(
-        authService,
+        signUpUsecase,
         signInUsecase,
         completeSignUp,
         postPetForAdoption,
       );
       const { adopterToken } = await createAdopter(
-        authService,
+        signUpUsecase,
         signInUsecase,
         completeSignUp,
       );
@@ -206,27 +206,27 @@ describe('Adoption Requests (e2e)', () => {
     it('allows multiple adopters to request the same pet', async () => {
       const {
         app,
-        authService,
+        signUpUsecase,
         signInUsecase,
         completeSignUp,
         postPetForAdoption,
       } = await setup();
 
       const { petId } = await createOwnerWithPet(
-        authService,
+        signUpUsecase,
         signInUsecase,
         completeSignUp,
         postPetForAdoption,
       );
 
       const { adopterToken: adopterToken1 } = await createAdopter(
-        authService,
+        signUpUsecase,
         signInUsecase,
         completeSignUp,
       );
 
       const { adopterToken: adopterToken2 } = await createAdopter(
-        authService,
+        signUpUsecase,
         signInUsecase,
         completeSignUp,
       );
@@ -247,28 +247,28 @@ describe('Adoption Requests (e2e)', () => {
     it('allows adopter to request multiple different pets', async () => {
       const {
         app,
-        authService,
+        signUpUsecase,
         signInUsecase,
         completeSignUp,
         postPetForAdoption,
       } = await setup();
 
       const { petId: petId1 } = await createOwnerWithPet(
-        authService,
+        signUpUsecase,
         signInUsecase,
         completeSignUp,
         postPetForAdoption,
       );
 
       const { petId: petId2 } = await createOwnerWithPet(
-        authService,
+        signUpUsecase,
         signInUsecase,
         completeSignUp,
         postPetForAdoption,
       );
 
       const { adopterToken } = await createAdopter(
-        authService,
+        signUpUsecase,
         signInUsecase,
         completeSignUp,
       );
@@ -289,14 +289,14 @@ describe('Adoption Requests (e2e)', () => {
     it('fails when owner tries to request adoption', async () => {
       const {
         app,
-        authService,
+        signUpUsecase,
         signInUsecase,
         completeSignUp,
         postPetForAdoption,
       } = await setup();
 
       const { ownerToken, petId } = await createOwnerWithPet(
-        authService,
+        signUpUsecase,
         signInUsecase,
         completeSignUp,
         postPetForAdoption,
@@ -311,10 +311,11 @@ describe('Adoption Requests (e2e)', () => {
     });
 
     it('fails when pet does not exist', async () => {
-      const { app, authService, signInUsecase, completeSignUp } = await setup();
+      const { app, signUpUsecase, signInUsecase, completeSignUp } =
+        await setup();
 
       const { adopterToken } = await createAdopter(
-        authService,
+        signUpUsecase,
         signInUsecase,
         completeSignUp,
       );
@@ -330,14 +331,14 @@ describe('Adoption Requests (e2e)', () => {
     it('fails when user is not authenticated', async () => {
       const {
         app,
-        authService,
+        signUpUsecase,
         signInUsecase,
         completeSignUp,
         postPetForAdoption,
       } = await setup();
 
       const { petId } = await createOwnerWithPet(
-        authService,
+        signUpUsecase,
         signInUsecase,
         completeSignUp,
         postPetForAdoption,
@@ -359,17 +360,17 @@ describe('Adoption Requests (e2e)', () => {
 describe('PATCH /api/v1/adoption-requests/:id/cancel (e2e)', () => {
   const setupPendingRequest = async () => {
     const ctx = await setup();
-    const { authService, signInUsecase, completeSignUp, postPetForAdoption } =
+    const { signUpUsecase, signInUsecase, completeSignUp, postPetForAdoption } =
       ctx;
 
     const owner = await createOwnerWithPet(
-      authService,
+      signUpUsecase,
       signInUsecase,
       completeSignUp,
       postPetForAdoption,
     );
     const adopter = await createAdopter(
-      authService,
+      signUpUsecase,
       signInUsecase,
       completeSignUp,
     );
@@ -436,14 +437,14 @@ describe('PATCH /api/v1/adoption-requests/:id/cancel (e2e)', () => {
   it("rejects another adopter cancelling someone else's request", async () => {
     const {
       app,
-      authService,
+      signUpUsecase,
       signInUsecase,
       completeSignUp,
       adopter,
       requestId,
     } = await setupPendingRequest();
     const { adopterToken: otherAdopterToken } = await createAdopter(
-      authService,
+      signUpUsecase,
       signInUsecase,
       completeSignUp,
     );
@@ -485,21 +486,21 @@ describe('GET /api/v1/adoption-requests/my (e2e)', () => {
     it('returns placed requests with pet info', async () => {
       const {
         app,
-        authService,
+        signUpUsecase,
         signInUsecase,
         completeSignUp,
         postPetForAdoption,
       } = await setup();
 
       const { petId } = await createOwnerWithPet(
-        authService,
+        signUpUsecase,
         signInUsecase,
         completeSignUp,
         postPetForAdoption,
       );
 
       const { adopterToken } = await createAdopter(
-        authService,
+        signUpUsecase,
         signInUsecase,
         completeSignUp,
       );
@@ -535,10 +536,11 @@ describe('GET /api/v1/adoption-requests/my (e2e)', () => {
     });
 
     it('returns empty array when no requests placed', async () => {
-      const { app, authService, signInUsecase, completeSignUp } = await setup();
+      const { app, signUpUsecase, signInUsecase, completeSignUp } =
+        await setup();
 
       const { adopterToken } = await createAdopter(
-        authService,
+        signUpUsecase,
         signInUsecase,
         completeSignUp,
       );
@@ -558,21 +560,21 @@ describe('GET /api/v1/adoption-requests/my (e2e)', () => {
     it('returns received requests with pet and adopter info', async () => {
       const {
         app,
-        authService,
+        signUpUsecase,
         signInUsecase,
         completeSignUp,
         postPetForAdoption,
       } = await setup();
 
       const { ownerToken, petId } = await createOwnerWithPet(
-        authService,
+        signUpUsecase,
         signInUsecase,
         completeSignUp,
         postPetForAdoption,
       );
 
       const { adopterToken } = await createAdopter(
-        authService,
+        signUpUsecase,
         signInUsecase,
         completeSignUp,
       );
@@ -609,14 +611,14 @@ describe('GET /api/v1/adoption-requests/my (e2e)', () => {
     it('returns empty array when no requests received', async () => {
       const {
         app,
-        authService,
+        signUpUsecase,
         signInUsecase,
         completeSignUp,
         postPetForAdoption,
       } = await setup();
 
       const { ownerToken } = await createOwnerWithPet(
-        authService,
+        signUpUsecase,
         signInUsecase,
         completeSignUp,
         postPetForAdoption,
@@ -640,14 +642,14 @@ describe('GET /api/v1/adoption-requests/my (e2e)', () => {
     const placeRequestBetweenTwoPhones = async () => {
       const ctx = await setup();
       const { ownerToken, petId } = await createOwnerWithPet(
-        ctx.authService,
+        ctx.signUpUsecase,
         ctx.signInUsecase,
         ctx.completeSignUp,
         ctx.postPetForAdoption,
         OWNER_PHONE,
       );
       const { adopterToken } = await createAdopter(
-        ctx.authService,
+        ctx.signUpUsecase,
         ctx.signInUsecase,
         ctx.completeSignUp,
         ADOPTER_PHONE,
@@ -715,20 +717,20 @@ describe('PATCH /api/v1/adoption-requests/:id/deny (e2e)', () => {
   it('lets the owner deny a pending request, and the adopter sees why', async () => {
     const {
       app,
-      authService,
+      signUpUsecase,
       signInUsecase,
       completeSignUp,
       postPetForAdoption,
     } = await setup();
 
     const { ownerToken, petId } = await createOwnerWithPet(
-      authService,
+      signUpUsecase,
       signInUsecase,
       completeSignUp,
       postPetForAdoption,
     );
     const { adopterToken } = await createAdopter(
-      authService,
+      signUpUsecase,
       signInUsecase,
       completeSignUp,
     );
@@ -755,20 +757,20 @@ describe('PATCH /api/v1/adoption-requests/:id/deny (e2e)', () => {
   it('is a conflict when the request has already been resolved', async () => {
     const {
       app,
-      authService,
+      signUpUsecase,
       signInUsecase,
       completeSignUp,
       postPetForAdoption,
     } = await setup();
 
     const { ownerToken, petId } = await createOwnerWithPet(
-      authService,
+      signUpUsecase,
       signInUsecase,
       completeSignUp,
       postPetForAdoption,
     );
     const { adopterToken } = await createAdopter(
-      authService,
+      signUpUsecase,
       signInUsecase,
       completeSignUp,
     );
@@ -791,26 +793,26 @@ describe('PATCH /api/v1/adoption-requests/:id/deny (e2e)', () => {
   it('rejects an owner who does not own the pet', async () => {
     const {
       app,
-      authService,
+      signUpUsecase,
       signInUsecase,
       completeSignUp,
       postPetForAdoption,
     } = await setup();
 
     const { petId } = await createOwnerWithPet(
-      authService,
+      signUpUsecase,
       signInUsecase,
       completeSignUp,
       postPetForAdoption,
     );
     const { ownerToken: otherOwnerToken } = await createOwnerWithPet(
-      authService,
+      signUpUsecase,
       signInUsecase,
       completeSignUp,
       postPetForAdoption,
     );
     const { adopterToken } = await createAdopter(
-      authService,
+      signUpUsecase,
       signInUsecase,
       completeSignUp,
     );
@@ -831,25 +833,25 @@ describe('PATCH /api/v1/adoption-requests/:id/deny (e2e)', () => {
   it('leaves the other requests for the same pet pending', async () => {
     const {
       app,
-      authService,
+      signUpUsecase,
       signInUsecase,
       completeSignUp,
       postPetForAdoption,
     } = await setup();
 
     const { ownerToken, petId } = await createOwnerWithPet(
-      authService,
+      signUpUsecase,
       signInUsecase,
       completeSignUp,
       postPetForAdoption,
     );
     const { adopterToken: firstAdopterToken } = await createAdopter(
-      authService,
+      signUpUsecase,
       signInUsecase,
       completeSignUp,
     );
     const { adopterToken: secondAdopterToken } = await createAdopter(
-      authService,
+      signUpUsecase,
       signInUsecase,
       completeSignUp,
     );
@@ -878,20 +880,20 @@ describe('PATCH /api/v1/adoption-requests/:id/deny (e2e)', () => {
   it('rejects an adopter trying to deny a request', async () => {
     const {
       app,
-      authService,
+      signUpUsecase,
       signInUsecase,
       completeSignUp,
       postPetForAdoption,
     } = await setup();
 
     const { petId } = await createOwnerWithPet(
-      authService,
+      signUpUsecase,
       signInUsecase,
       completeSignUp,
       postPetForAdoption,
     );
     const { adopterToken } = await createAdopter(
-      authService,
+      signUpUsecase,
       signInUsecase,
       completeSignUp,
     );
@@ -909,20 +911,20 @@ describe('PATCH /api/v1/adoption-requests/:id/deny (e2e)', () => {
   it('fails when the user is not authenticated', async () => {
     const {
       app,
-      authService,
+      signUpUsecase,
       signInUsecase,
       completeSignUp,
       postPetForAdoption,
     } = await setup();
 
     const { petId } = await createOwnerWithPet(
-      authService,
+      signUpUsecase,
       signInUsecase,
       completeSignUp,
       postPetForAdoption,
     );
     const { adopterToken } = await createAdopter(
-      authService,
+      signUpUsecase,
       signInUsecase,
       completeSignUp,
     );

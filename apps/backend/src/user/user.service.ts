@@ -1,26 +1,10 @@
-import {
-  ConflictException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
-import {
-  CreateUserRequest,
-  UserResponse,
-  UpdateUserRequest,
-} from '@animavita/types';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { UserResponse, UpdateUserRequest } from '@animavita/types';
 import { UserRepository } from './repositories/user-repository.interface';
 
 @Injectable()
 export class UserService {
   constructor(private readonly userRepository: UserRepository) {}
-
-  async create(user: CreateUserRequest): Promise<UserResponse> {
-    const foundUser = await this.userRepository.findByEmail(user.email);
-
-    if (foundUser) throw new ConflictException('Email already taken');
-
-    return this.userRepository.create(user);
-  }
 
   findById(userId: string): Promise<UserResponse> {
     return this.userRepository.findById(userId);
