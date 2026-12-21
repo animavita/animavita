@@ -24,6 +24,7 @@ const mockPendingRequest: AdoptionRequestResponse = {
   petId: 'pet1',
   adopterId: 'adopter1',
   denialReason: null,
+  contactShared: false,
   pet: {
     id: 'pet1',
     name: 'Rex',

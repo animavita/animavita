@@ -26,7 +26,24 @@ export type DenialReasonType =
   | 'pet_adopted'
   | 'pet_removed';
 
-export type AdoptionRequestResponse = {
+type AdoptionRequestParty = {
+  id: string;
+  name: string;
+};
+
+type ReachableAdoptionRequestParty = AdoptionRequestParty & {
+  phoneNumber: string;
+};
+
+type RequestedPet<Owner extends AdoptionRequestParty> = {
+  id: string;
+  name: string;
+  breed: string;
+  type: string;
+  owner: Owner;
+};
+
+type AdoptionRequestBase = {
   id: string;
   petId: string;
   adopterId: string;
@@ -34,18 +51,18 @@ export type AdoptionRequestResponse = {
   denialReason: DenialReasonType | null;
   createdAt: string;
   updatedAt: string;
-  pet: {
-    id: string;
-    name: string;
-    breed: string;
-    type: string;
-    owner: {
-      id: string;
-      name: string;
-    };
-  };
-  adopter: {
-    id: string;
-    name: string;
-  };
 };
+
+export type AdoptionRequestResponse = AdoptionRequestBase &
+  (
+    | {
+        contactShared: false;
+        pet: RequestedPet<AdoptionRequestParty>;
+        adopter: AdoptionRequestParty;
+      }
+    | {
+        contactShared: true;
+        pet: RequestedPet<ReachableAdoptionRequestParty>;
+        adopter: ReachableAdoptionRequestParty;
+      }
+  );

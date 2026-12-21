@@ -9,6 +9,7 @@ export const mockAdoptionRequests: AdoptionRequestResponse[] = [
     adopterId: 'adopter1',
     status: AdoptionRequestStatus.PENDING,
     denialReason: null,
+    contactShared: false,
     pet: {
       id: 'pet1',
       name: 'Rex',
@@ -32,6 +33,7 @@ export const mockAdoptionRequests: AdoptionRequestResponse[] = [
     adopterId: 'adopter2',
     status: AdoptionRequestStatus.ACCEPTED,
     denialReason: null,
+    contactShared: false,
     pet: {
       id: 'pet2',
       name: 'Mittens',
@@ -55,6 +57,7 @@ export const mockAdoptionRequests: AdoptionRequestResponse[] = [
     adopterId: 'adopter3',
     status: AdoptionRequestStatus.DENIED,
     denialReason: DenialReason.REJECTED_BY_OWNER,
+    contactShared: false,
     pet: {
       id: 'pet3',
       name: 'Buddy',
@@ -84,6 +87,7 @@ export const mockCascadeDeniedRequest: AdoptionRequestResponse = {
   id: '4',
   petId: 'pet4',
   denialReason: DenialReason.PET_ADOPTED,
+  contactShared: false,
   pet: {
     ...mockAdoptionRequests[2].pet,
     id: 'pet4',

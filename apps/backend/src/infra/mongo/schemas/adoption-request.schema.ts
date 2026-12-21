@@ -23,6 +23,9 @@ export class MongoAdoptionRequest {
     enum: ['rejected_by_owner', 'pet_adopted', 'pet_removed', null],
   })
   denialReason?: 'rejected_by_owner' | 'pet_adopted' | 'pet_removed' | null;
+
+  @Prop({ required: false, default: false })
+  contactShared?: boolean;
 }
 
 export type AdoptionRequestDocument = HydratedDocument<MongoAdoptionRequest> &

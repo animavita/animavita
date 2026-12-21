@@ -95,6 +95,7 @@ export class MongoAdoptionRequestDAO implements AdoptionRequestDao {
           adopterId: 1,
           status: 1,
           denialReason: 1,
+          contactShared: 1,
           createdAt: 1,
           updatedAt: 1,
           pet: {
@@ -105,11 +106,13 @@ export class MongoAdoptionRequestDAO implements AdoptionRequestDao {
             owner: {
               _id: '$ownerData._id',
               name: '$ownerData.name',
+              phoneNumber: '$ownerData.phoneNumber',
             },
           },
           adopter: {
             _id: '$adopterData._id',
             name: '$adopterData.name',
+            phoneNumber: '$adopterData.phoneNumber',
           },
         },
       },
@@ -119,7 +122,7 @@ export class MongoAdoptionRequestDAO implements AdoptionRequestDao {
   }
 
   private mapToDto(doc: any): AdoptionRequestDto {
-    return {
+    const base = {
       id: doc._id.toString(),
       petId: doc.petId.toString(),
       adopterId: doc.adopterId.toString(),
@@ -127,21 +130,35 @@ export class MongoAdoptionRequestDAO implements AdoptionRequestDao {
       denialReason: doc.denialReason ?? null,
       createdAt: doc.createdAt.toString(),
       updatedAt: doc.updatedAt.toString(),
-      pet: {
-        id: doc.pet._id.toString(),
-        name: doc.pet.name,
-        breed: doc.pet.breed,
-        type: doc.pet.type,
-        owner: {
-          id: doc.pet.owner._id.toString(),
-          name: doc.pet.owner.name,
-        },
-      },
-      adopter: {
-        id: doc.adopter._id.toString(),
-        name: doc.adopter.name,
-      },
     };
+    const pet = {
+      id: doc.pet._id.toString(),
+      name: doc.pet.name,
+      breed: doc.pet.breed,
+      type: doc.pet.type,
+    };
+    const owner = {
+      id: doc.pet.owner._id.toString(),
+      name: doc.pet.owner.name,
+    };
+    const adopter = {
+      id: doc.adopter._id.toString(),
+      name: doc.adopter.name,
+    };
+
+    if (doc.contactShared) {
+      return {
+        ...base,
+        contactShared: true,
+        pet: {
+          ...pet,
+          owner: { ...owner, phoneNumber: doc.pet.owner.phoneNumber },
+        },
+        adopter: { ...adopter, phoneNumber: doc.adopter.phoneNumber },
+      };
+    }
+
+    return { ...base, contactShared: false, pet: { ...pet, owner }, adopter };
   }
 
   async getByAdopter(adopterId: string): Promise<AdoptionRequestDto[]> {

@@ -1,4 +1,21 @@
-export type AdoptionRequestDto = {
+type Party = {
+  id: string;
+  name: string;
+};
+
+type Reachable = Party & {
+  phoneNumber: string;
+};
+
+type RequestedPet<Owner extends Party> = {
+  id: string;
+  name: string;
+  breed: string;
+  type: string;
+  owner: Owner;
+};
+
+type AdoptionRequestBase = {
   id: string;
   petId: string;
   adopterId: string;
@@ -6,18 +23,18 @@ export type AdoptionRequestDto = {
   denialReason: 'rejected_by_owner' | 'pet_adopted' | 'pet_removed' | null;
   createdAt: string;
   updatedAt: string;
-  pet: {
-    id: string;
-    name: string;
-    breed: string;
-    type: string;
-    owner: {
-      id: string;
-      name: string;
-    };
-  };
-  adopter: {
-    id: string;
-    name: string;
-  };
 };
+
+export type AdoptionRequestDto = AdoptionRequestBase &
+  (
+    | {
+        contactShared: false;
+        pet: RequestedPet<Party>;
+        adopter: Party;
+      }
+    | {
+        contactShared: true;
+        pet: RequestedPet<Reachable>;
+        adopter: Reachable;
+      }
+  );
