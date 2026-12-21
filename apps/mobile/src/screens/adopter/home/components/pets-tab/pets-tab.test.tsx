@@ -102,8 +102,11 @@ describe('PetsTab', () => {
   });
 
   describe('when the adopter has not shared a location', () => {
-    it('asks them to share it instead of searching for pets', async () => {
+    beforeEach(() => {
       mockLocation = undefined;
+    });
+
+    it('asks them to share it instead of searching for pets', async () => {
       const searched = jest.fn();
       server.use(
         http.get('*/api/v1/pets/nearMe', () => {
@@ -120,7 +123,6 @@ describe('PetsTab', () => {
     });
 
     it('opens the location screen', async () => {
-      mockLocation = undefined;
       renderWithProviders(<PetsTab />);
 
       fireEvent.press(await screen.findByText('Compartilhar localização'));

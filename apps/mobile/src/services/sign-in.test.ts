@@ -22,7 +22,7 @@ jest.mock('@/services/http-client', () => {
 
 describe('sign-in service', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    jest.resetAllMocks();
   });
 
   describe('handleTokenRefreshError', () => {
@@ -72,8 +72,6 @@ describe('sign-in service', () => {
 
       expect(mockClient.get).toHaveBeenCalledTimes(1);
       expect(mockClient).toHaveBeenCalledTimes(1);
-      jest.restoreAllMocks();
-      (mockClient.get as jest.Mock).mockReset();
     });
 
     it('rejects with error when no credentials are stored', async () => {
