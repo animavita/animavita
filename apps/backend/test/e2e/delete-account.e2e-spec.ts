@@ -118,6 +118,24 @@ describe('Delete account (e2e)', () => {
       await app.close();
     });
 
+    it('rejects the access token issued before the deletion', async () => {
+      const { app, server, signUp } = await setup();
+      const { accessToken } = await signUp();
+
+      await request(server)
+        .post('/api/v1/auth/deleteAccount')
+        .auth(accessToken, { type: 'bearer' })
+        .send({ password: createUserMock.password })
+        .expect(201);
+
+      await request(server)
+        .get('/api/v1/auth/me')
+        .auth(accessToken, { type: 'bearer' })
+        .expect(401);
+
+      await app.close();
+    });
+
     it("deletes an owner's pet photos from storage", async () => {
       const { app, server, storage, signUp } = await setup();
       const { accessToken } = await signUp();

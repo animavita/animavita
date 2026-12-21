@@ -111,7 +111,7 @@ describe('Authentication (e2e)', () => {
       await app.close();
     });
 
-    it('deletes session and prevents token refresh after logout', async () => {
+    it('deletes session and rejects the access and refresh tokens after logout', async () => {
       const { app, service, signInUsecase } = await setup();
 
       const { accessToken, refreshToken, sessionId } = await service
@@ -127,6 +127,11 @@ describe('Authentication (e2e)', () => {
         .get('/api/v1/auth/logout')
         .auth(accessToken, { type: 'bearer' })
         .expect(200);
+
+      await request(app.getHttpServer())
+        .get('/api/v1/auth/me')
+        .auth(accessToken, { type: 'bearer' })
+        .expect(401);
 
       await request(app.getHttpServer())
         .get('/api/v1/auth/refresh')
