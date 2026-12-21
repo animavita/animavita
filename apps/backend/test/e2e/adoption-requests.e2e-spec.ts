@@ -305,7 +305,7 @@ describe('Adoption Requests (e2e)', () => {
       await request(app.getHttpServer())
         .post(`/api/v1/pets/${petId}/request`)
         .auth(ownerToken, { type: 'bearer' })
-        .expect(401);
+        .expect(403);
 
       await app.close();
     });
@@ -448,7 +448,7 @@ describe('PATCH /api/v1/adoption-requests/:id/cancel (e2e)', () => {
       completeSignUp,
     );
 
-    await cancel(app, requestId, otherAdopterToken).expect(401);
+    await cancel(app, requestId, otherAdopterToken).expect(403);
 
     const adopterRequests = await readMyRequests(app, adopter.adopterToken);
     expect(adopterRequests[0]).toMatchObject({ status: 'pending' });
@@ -459,7 +459,7 @@ describe('PATCH /api/v1/adoption-requests/:id/cancel (e2e)', () => {
   it('rejects the owner cancelling on the adopter’s behalf', async () => {
     const { app, owner, adopter, requestId } = await setupPendingRequest();
 
-    await cancel(app, requestId, owner.ownerToken).expect(401);
+    await cancel(app, requestId, owner.ownerToken).expect(403);
 
     const adopterRequests = await readMyRequests(app, adopter.adopterToken);
     expect(adopterRequests[0]).toMatchObject({ status: 'pending' });
@@ -820,7 +820,7 @@ describe('PATCH /api/v1/adoption-requests/:id/deny (e2e)', () => {
     await request(app.getHttpServer())
       .patch(`/api/v1/adoption-requests/${requestId}/deny`)
       .auth(otherOwnerToken, { type: 'bearer' })
-      .expect(401);
+      .expect(403);
 
     const adopterRequests = await readMyRequests(app, adopterToken);
     expect(adopterRequests[0]).toMatchObject({ status: 'pending' });
@@ -901,7 +901,7 @@ describe('PATCH /api/v1/adoption-requests/:id/deny (e2e)', () => {
     await request(app.getHttpServer())
       .patch(`/api/v1/adoption-requests/${requestId}/deny`)
       .auth(adopterToken, { type: 'bearer' })
-      .expect(401);
+      .expect(403);
 
     await app.close();
   });

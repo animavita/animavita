@@ -93,12 +93,13 @@ Usecases inject by token (`@Inject(PET_REPOSITORY)`), never by concrete class. T
 
 ### Errors
 
-Usecases throw **domain** errors (`NotFoundError`, `UnauthorizedError`, `ConflictError`, `EntityError`, `DatabaseError`) and never HTTP exceptions. `infra/interceptors/error-mapper.interceptor.ts` translates them:
+Usecases throw **domain** errors (`NotFoundError`, `UnauthorizedError`, `ForbiddenError`, `ConflictError`, `EntityError`, `DatabaseError`) and never HTTP exceptions. `infra/interceptors/error-mapper.interceptor.ts` translates them:
 
 | Domain error | HTTP |
 | --- | --- |
 | `EntityError`, `DatabaseError` | 422 |
 | `UnauthorizedError` | 401 |
+| `ForbiddenError` | 403 |
 | `NotFoundError` | 404 |
 | `ConflictError` | 409 |
 

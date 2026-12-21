@@ -2,7 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import PetRepository, {
   PET_REPOSITORY,
 } from '../../../repositories/pet.repository';
-import { UnauthorizedError } from '../../../../domain/errors/unauthorized.error';
+import { ForbiddenError } from '../../../../domain/errors/forbidden.error';
 import { NotFoundError } from '../../../../domain/errors/not-found.error';
 import type { PostPetForAdoptionInput as UpdatablePetData } from '../post-pet-for-adoption/post-pet-for-adoption';
 
@@ -30,7 +30,7 @@ export default class UpdatePostedPet {
     }
 
     if (owner.id !== pet.ownerId) {
-      throw new UnauthorizedError("You're not authorized to update this pet");
+      throw new ForbiddenError("You're not authorized to update this pet");
     }
 
     pet.update(input);

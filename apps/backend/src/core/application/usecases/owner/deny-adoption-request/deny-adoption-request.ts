@@ -8,7 +8,7 @@ import PetRepository, {
 import UserRepository, {
   USER_REPOSITORY,
 } from '../../../repositories/user.repository';
-import { NotFoundError, UnauthorizedError } from '../../../../domain/errors';
+import { NotFoundError, ForbiddenError } from '../../../../domain/errors';
 
 export type DenyAdoptionRequestInput = {
   requestId: string;
@@ -33,7 +33,7 @@ export default class DenyAdoptionRequest {
     }
 
     if (!owner.role.isOwner) {
-      throw new UnauthorizedError(
+      throw new ForbiddenError(
         'User is not authorized to deny adoption requests',
       );
     }
@@ -53,7 +53,7 @@ export default class DenyAdoptionRequest {
     }
 
     if (owner.id !== pet.ownerId) {
-      throw new UnauthorizedError(
+      throw new ForbiddenError(
         "You're not authorized to deny requests for this pet",
       );
     }

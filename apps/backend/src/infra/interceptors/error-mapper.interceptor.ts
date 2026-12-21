@@ -5,6 +5,7 @@ import {
   CallHandler,
   UnprocessableEntityException,
   UnauthorizedException,
+  ForbiddenException,
   NotFoundException,
   ConflictException,
 } from '@nestjs/common';
@@ -12,6 +13,7 @@ import { Observable, catchError } from 'rxjs';
 import { EntityError } from '../../core/domain/errors/entity.error';
 import { NotFoundError } from '../../core/domain/errors/not-found.error';
 import { UnauthorizedError } from '../../core/domain/errors/unauthorized.error';
+import { ForbiddenError } from '../../core/domain/errors/forbidden.error';
 import { ConflictError } from '../../core/domain/errors/conflict.error';
 import { DatabaseError } from '../../core/application/errors/database-error';
 
@@ -26,6 +28,10 @@ export class ErrorMapperInterceptor implements NestInterceptor {
 
         if (error instanceof UnauthorizedError) {
           throw new UnauthorizedException(error.message);
+        }
+
+        if (error instanceof ForbiddenError) {
+          throw new ForbiddenException(error.message);
         }
 
         if (error instanceof NotFoundError) {

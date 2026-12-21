@@ -5,7 +5,7 @@ import PetRepository, {
 import UserRepository, {
   USER_REPOSITORY,
 } from '../../../repositories/user.repository';
-import { UnauthorizedError } from '../../../../domain/errors/unauthorized.error';
+import { ForbiddenError } from '../../../../domain/errors/forbidden.error';
 import { NotFoundError } from '../../../../domain/errors/not-found.error';
 
 type Input = {
@@ -28,7 +28,7 @@ export default class RemovePostedPet {
     }
 
     if (owner.id !== pet.ownerId) {
-      throw new UnauthorizedError("You're not authorized to remove this pet");
+      throw new ForbiddenError("You're not authorized to remove this pet");
     }
 
     await this.petRepository.remove(pet.id);

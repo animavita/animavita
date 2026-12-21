@@ -19,7 +19,7 @@ import {
   PASSWORD_HASHER,
   HasherService,
 } from '../../../../domain/services/hasher.service';
-import { NotFoundError, UnauthorizedError } from '../../../../domain/errors';
+import { NotFoundError, ForbiddenError } from '../../../../domain/errors';
 import { User } from '../../../../domain/user/user';
 
 export type DeleteAccountInput = {
@@ -48,7 +48,7 @@ export default class DeleteAccount {
     }
 
     if (!password || !(await user.verifyPassword(password, this.hasher))) {
-      throw new UnauthorizedError('Wrong password');
+      throw new ForbiddenError('Wrong password');
     }
 
     if (user.isOwner) {

@@ -129,7 +129,7 @@ describe('DeleteAccount', () => {
     requestPetAdoption.execute({ petId }, adopterId).then(({ id }) => id);
 
   describe('when the password is wrong', () => {
-    it('throws UnauthorizedError and changes nothing', async () => {
+    it('throws ForbiddenError and changes nothing', async () => {
       const ownerId = await createUser('owner');
       const petId = await postPet(ownerId, ['http://s3/bucket/uploads/a.jpg']);
       const adopterId = await createUser('adopter');
