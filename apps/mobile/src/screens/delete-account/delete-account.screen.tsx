@@ -50,6 +50,28 @@ const OWNER: Consequence[] = [
 
 const ADOPTER: Consequence[] = [{ key: 'ADOPTER_REQUESTS', icon: 'close-circle-outline' }];
 
+const PasswordToggle = ({ shown, onToggle }: { shown: boolean; onToggle: () => void }) => {
+  const { t } = useLocale();
+
+  return (
+    <Pressable
+      onPress={onToggle}
+      accessibilityRole="button"
+      accessibilityLabel={t(
+        shown ? 'DELETE_ACCOUNT.HIDE_PASSWORD' : 'DELETE_ACCOUNT.SHOW_PASSWORD'
+      )}
+      paddingX={3}
+    >
+      <Icon
+        as={Ionicons}
+        name={shown ? 'eye-off-outline' : 'eye-outline'}
+        size="sm"
+        color="coolGray.400"
+      />
+    </Pressable>
+  );
+};
+
 const DeleteAccountScreen = () => {
   const { t } = useLocale();
   const { goBack } = useNavigation();
@@ -99,76 +121,59 @@ const DeleteAccountScreen = () => {
             </VStack>
           </ScrollView>
 
-          <VStack space={3} paddingTop={4}>
-            <VStack>
-              <RHFInput
-                control={form.control}
-                name="password"
-                label={t('DELETE_ACCOUNT.PASSWORD_LABEL')}
-                input={{
-                  type: showPassword ? 'text' : 'password',
-                  placeholder: t('DELETE_ACCOUNT.PASSWORD_PLACEHOLDER'),
-                  autoCapitalize: 'none',
-                  size: 'lg',
-                  bg: 'white',
-                  InputLeftElement: (
-                    <Icon
-                      as={Ionicons}
-                      name="lock-closed-outline"
-                      size="sm"
-                      marginLeft={3}
-                      color="coolGray.400"
-                    />
-                  ),
-                  InputRightElement: (
-                    <Pressable
-                      onPress={() => setShowPassword((shown) => !shown)}
-                      accessibilityRole="button"
-                      accessibilityLabel={t(
-                        showPassword
-                          ? 'DELETE_ACCOUNT.HIDE_PASSWORD'
-                          : 'DELETE_ACCOUNT.SHOW_PASSWORD'
-                      )}
-                      paddingX={3}
-                    >
-                      <Icon
-                        as={Ionicons}
-                        name={showPassword ? 'eye-off-outline' : 'eye-outline'}
-                        size="sm"
-                        color="coolGray.400"
-                      />
-                    </Pressable>
-                  ),
-                }}
-              />
-              <FormControl isInvalid={!!error}>
-                <FormControl.ErrorMessage leftIcon={<WarningOutlineIcon size="xs" />}>
-                  {error && t(ERROR_KEYS[error])}
-                </FormControl.ErrorMessage>
-              </FormControl>
-            </VStack>
-
-            <VStack space={1}>
-              <Button
-                colorScheme="danger"
-                size="lg"
-                leftIcon={<Icon as={Ionicons} name="trash-outline" size="sm" />}
-                onPress={() => form.handleSubmit(({ password }) => deleteAccount(password))()}
-                isLoading={isDeleting}
-                isDisabled={!form.formState.isValid}
-              >
-                {t('DELETE_ACCOUNT.CONFIRM')}
-              </Button>
-              <Button
-                variant="ghost"
-                colorScheme="coolGray"
-                size="lg"
-                onPress={() => goBack()}
-                isDisabled={isDeleting}
-              >
-                {t('DELETE_ACCOUNT.CANCEL')}
-              </Button>
-            </VStack>
+          <VStack space={1} paddingTop={4}>
+            <RHFInput
+              control={form.control}
+              name="password"
+              label={t('DELETE_ACCOUNT.PASSWORD_LABEL')}
+              input={{
+                type: showPassword ? 'text' : 'password',
+                placeholder: t('DELETE_ACCOUNT.PASSWORD_PLACEHOLDER'),
+                autoCapitalize: 'none',
+                size: 'lg',
+                bg: 'white',
+                InputLeftElement: (
+                  <Icon
+                    as={Ionicons}
+                    name="lock-closed-outline"
+                    size="sm"
+                    marginLeft={3}
+                    color="coolGray.400"
+                  />
+                ),
+                InputRightElement: (
+                  <PasswordToggle
+                    shown={showPassword}
+                    onToggle={() => setShowPassword((shown) => !shown)}
+                  />
+                ),
+              }}
+            />
+            <FormControl isInvalid={!!error}>
+              <FormControl.ErrorMessage leftIcon={<WarningOutlineIcon size="xs" />}>
+                {error && t(ERROR_KEYS[error])}
+              </FormControl.ErrorMessage>
+            </FormControl>
+            <Button
+              colorScheme="danger"
+              size="lg"
+              marginTop={1}
+              leftIcon={<Icon as={Ionicons} name="trash-outline" size="sm" />}
+              onPress={() => form.handleSubmit(({ password }) => deleteAccount(password))()}
+              isLoading={isDeleting}
+              isDisabled={!form.formState.isValid}
+            >
+              {t('DELETE_ACCOUNT.CONFIRM')}
+            </Button>
+            <Button
+              variant="ghost"
+              colorScheme="coolGray"
+              size="lg"
+              onPress={() => goBack()}
+              isDisabled={isDeleting}
+            >
+              {t('DELETE_ACCOUNT.CANCEL')}
+            </Button>
           </VStack>
         </KeyboardAvoidingView>
       </PageDelimiter>
