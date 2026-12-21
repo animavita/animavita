@@ -1,7 +1,11 @@
-import { Button, FormControl, Input, ScrollView, Stack, Text, VStack } from 'native-base';
-import { useState } from 'react';
+import { DeleteAccountRequest } from '@animavita/types';
+import { deleteAccountValidationSchema } from '@animavita/validation-schemas';
+import { joiResolver } from '@hookform/resolvers/joi';
+import { Button, FormControl, ScrollView, Stack, Text, VStack } from 'native-base';
+import { useForm } from 'react-hook-form';
 
 import PageDelimiter from '@/components/delimiter/delimiter';
+import { RHFInput } from '@/components/react-hook-form/native-base';
 import SafeArea from '@/components/safe-area/safe-area';
 import Topbar from '@/components/topbar/topbar';
 import useDeleteAccount from '@/hooks/use-delete-account';
@@ -19,7 +23,11 @@ const DeleteAccountScreen = () => {
   const { goBack } = useNavigation();
   const { isOwner, isAdopter } = useProfile();
   const { deleteAccount, isDeleting, error } = useDeleteAccount();
-  const [password, setPassword] = useState('');
+  const form = useForm<DeleteAccountRequest>({
+    resolver: joiResolver(deleteAccountValidationSchema),
+    mode: 'onChange',
+    defaultValues: { password: '' },
+  });
 
   const consequences = [
     'EVERYONE_PERSONAL_DATA',
@@ -47,15 +55,17 @@ const DeleteAccountScreen = () => {
                 <Text key={key}>• {t(`DELETE_ACCOUNT.CONSEQUENCES.${key}`)}</Text>
               ))}
             </VStack>
+            <RHFInput
+              control={form.control}
+              name="password"
+              label={t('DELETE_ACCOUNT.PASSWORD_LABEL')}
+              input={{
+                type: 'password',
+                placeholder: t('DELETE_ACCOUNT.PASSWORD_PLACEHOLDER'),
+                autoCapitalize: 'none',
+              }}
+            />
             <FormControl isInvalid={!!error}>
-              <FormControl.Label>{t('DELETE_ACCOUNT.PASSWORD_LABEL')}</FormControl.Label>
-              <Input
-                type="password"
-                placeholder={t('DELETE_ACCOUNT.PASSWORD_PLACEHOLDER')}
-                value={password}
-                onChangeText={setPassword}
-                autoCapitalize="none"
-              />
               <FormControl.ErrorMessage>{errorMessage}</FormControl.ErrorMessage>
             </FormControl>
           </VStack>
@@ -63,9 +73,9 @@ const DeleteAccountScreen = () => {
         <Stack space={2} marginTop={4}>
           <Button
             colorScheme="danger"
-            onPress={() => deleteAccount(password)}
+            onPress={() => form.handleSubmit(({ password }) => deleteAccount(password))()}
             isLoading={isDeleting}
-            isDisabled={!password}
+            isDisabled={!form.formState.isValid}
           >
             {t('DELETE_ACCOUNT.CONFIRM')}
           </Button>

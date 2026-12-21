@@ -17,7 +17,9 @@ jest.mock('@/navigation/use-navigation', () => ({
 }));
 
 const submit = async (password: string) => {
-  fireEvent.changeText(screen.getByPlaceholderText('Senha'), password);
+  await act(async () => {
+    fireEvent.changeText(screen.getByPlaceholderText('Senha'), password);
+  });
 
   await act(async () => {
     fireEvent.press(screen.getByRole('button', { name: /excluir minha conta/i }));

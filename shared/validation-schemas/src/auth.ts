@@ -13,3 +13,7 @@ export const signInValidationSchema = userValidationSchema
   .fork(["email", "password"], (schema) =>
     schema.required()
   );
+
+export const deleteAccountValidationSchema = Joi.object({
+  password: userValidationSchema.extract("password").required(),
+});
