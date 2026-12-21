@@ -38,6 +38,7 @@ describe('GetMyAdoptionRequests', () => {
         id: adopterId,
         email: Email.create('adopter@test.com'),
         name: 'Adopter',
+        deleted: false,
         password: 'hashed-password',
         phoneNumber: UserPhoneNumber.create('+5511999999999'),
         role: UserRole.create(UserRoles.Adopter),
@@ -62,11 +63,13 @@ describe('GetMyAdoptionRequests', () => {
             owner: {
               id: 'owner-1',
               name: 'Owner',
+              deleted: false,
             },
           },
           adopter: {
             id: adopterId,
             name: 'Adopter',
+            deleted: false,
           },
         },
       ];
@@ -90,6 +93,7 @@ describe('GetMyAdoptionRequests', () => {
         id: ownerId,
         email: Email.create('owner@test.com'),
         name: 'Owner',
+        deleted: false,
         password: 'hashed-password',
         phoneNumber: UserPhoneNumber.create('+5511999999999'),
         role: UserRole.create(UserRoles.Owner),
@@ -114,11 +118,13 @@ describe('GetMyAdoptionRequests', () => {
             owner: {
               id: ownerId,
               name: 'Owner',
+              deleted: false,
             },
           },
           adopter: {
             id: 'adopter-1',
             name: 'Adopter',
+            deleted: false,
           },
         },
       ];

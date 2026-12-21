@@ -9,7 +9,11 @@ import {
   UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
-import { Coordinates, SignInRequest } from '@animavita/types';
+import {
+  Coordinates,
+  DeleteAccountRequest,
+  SignInRequest,
+} from '@animavita/types';
 import { AuthService, SignUpBody } from '../../auth/auth.service';
 import { JwtPayload } from '../../auth/strategies/accessToken.strategy';
 import { RefreshPayload } from '../../auth/strategies/refreshToken.strategy';
@@ -19,6 +23,7 @@ import { RefreshTokenGuard } from '../../guards/refreshToken.guard';
 import SignIn from '../../core/application/usecases/common/sign-in/sign-in';
 import CompleteSignUp from '../../core/application/usecases/common/complete-sign-up/complete-sign-up';
 import GetCurrentUserInfo from '../../core/application/usecases/common/get-current-user-info/get-current-user-info';
+import DeleteAccount from '../../core/application/usecases/common/delete-account/delete-account';
 
 @Controller('api/v1/auth')
 export class AuthController {
@@ -27,6 +32,7 @@ export class AuthController {
     private readonly signIn: SignIn,
     private readonly getCurrentUserInfo: GetCurrentUserInfo,
     private readonly completeSignUp: CompleteSignUp,
+    private readonly deleteAccount: DeleteAccount,
   ) {}
 
   @Post('signUp')
@@ -54,6 +60,15 @@ export class AuthController {
       location: data.location,
       role: data.role,
     });
+  }
+
+  @Post('deleteAccount')
+  @UseGuards(AccessTokenGuard)
+  async deleteMyAccount(
+    @Body() { password }: DeleteAccountRequest,
+    @User() { sub }: JwtPayload,
+  ) {
+    await this.deleteAccount.execute({ userId: sub, password });
   }
 
   @UseInterceptors(ClassSerializerInterceptor)

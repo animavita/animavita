@@ -160,7 +160,8 @@
   "PROFILE": {
     "LOGOUT": "Sair",
     "TERMS_OF_USE": "Termos de Uso",
-    "PRIVACY_POLICY": "Política de Privacidade"
+    "PRIVACY_POLICY": "Política de Privacidade",
+    "DELETE_ACCOUNT": "Excluir conta"
   },
   "SHARE_LOCATION": {
     "GREETINGS": "Ok, agora precisamos da sua",
@@ -279,5 +280,25 @@
     "VERIFY_BUTTON": "Verificar",
     "RESEND_CODE": "Alterar número ou reenviar código",
     "RESEND_TIMER": "Aguarde {{seconds}}s para alterar número ou reenviar"
+  },
+  "DELETED_USER": "Usuário excluído",
+  "DELETE_ACCOUNT": {
+    "TITLE": "Excluir conta",
+    "INTRO": "Isso não pode ser desfeito. Veja o que vai acontecer:",
+    "CONSEQUENCES": {
+      "EVERYONE_PERSONAL_DATA": "Seus dados pessoais serão apagados: nome, e-mail, telefone, localização e foto.",
+      "EVERYONE_DELETED_USER": "As outras pessoas verão \"Usuário excluído\" no lugar do seu nome.",
+      "EVERYONE_SIGNED_OUT": "Você será desconectado de todos os aparelhos.",
+      "EVERYONE_EMAIL": "Você poderá usar o mesmo e-mail para criar uma nova conta, mas ela começará vazia.",
+      "OWNER_PETS": "Seus anúncios disponíveis serão removidos e as fotos dos seus pets serão apagadas.",
+      "OWNER_REQUESTS": "Os pedidos de adoção pendentes nos seus anúncios serão recusados.",
+      "ADOPTER_REQUESTS": "Seus pedidos pendentes serão cancelados."
+    },
+    "PASSWORD_LABEL": "Digite sua senha para confirmar",
+    "PASSWORD_PLACEHOLDER": "Senha",
+    "WRONG_PASSWORD": "Senha incorreta.",
+    "ERROR": "Não foi possível excluir sua conta. Tente novamente.",
+    "CONFIRM": "Excluir minha conta",
+    "CANCEL": "Cancelar"
   }
 }

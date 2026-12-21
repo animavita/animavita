@@ -18,11 +18,13 @@ export const mockAdoptionRequests: AdoptionRequestResponse[] = [
       owner: {
         id: 'owner1',
         name: 'Maria Silva',
+        deleted: false,
       },
     },
     adopter: {
       id: 'adopter1',
       name: 'John Doe',
+      deleted: false,
     },
     createdAt: '2024-12-31T00:00:00.000Z',
     updatedAt: '2024-12-31T00:00:00.000Z',
@@ -42,11 +44,13 @@ export const mockAdoptionRequests: AdoptionRequestResponse[] = [
       owner: {
         id: 'owner2',
         name: 'Carlos Santos',
+        deleted: false,
       },
     },
     adopter: {
       id: 'adopter2',
       name: 'Jane Smith',
+      deleted: false,
     },
     createdAt: '2025-01-01T00:00:00.000Z',
     updatedAt: '2025-01-01T00:00:00.000Z',
@@ -66,11 +70,13 @@ export const mockAdoptionRequests: AdoptionRequestResponse[] = [
       owner: {
         id: 'owner3',
         name: 'Ana Costa',
+        deleted: false,
       },
     },
     adopter: {
       id: 'adopter3',
       name: 'Bob Johnson',
+      deleted: false,
     },
     createdAt: '2025-01-02T00:00:00.000Z',
     updatedAt: '2025-01-02T00:00:00.000Z',

@@ -29,6 +29,7 @@ export type DenialReasonType =
 type AdoptionRequestParty = {
   id: string;
   name: string;
+  deleted: boolean;
 };
 
 type ReachableAdoptionRequestParty = AdoptionRequestParty & {

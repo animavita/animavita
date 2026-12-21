@@ -1,16 +1,17 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { HydratedDocument, SchemaTimestampsConfig } from 'mongoose';
 import { MongoLocation } from './location.schema';
+import { requiredUnlessDeleted } from './required-unless-deleted';
 
 @Schema({ timestamps: true, collection: 'users' })
 export class MongoUser {
-  @Prop({ required: true })
+  @Prop({ required: requiredUnlessDeleted })
   name: string;
 
-  @Prop({ required: true })
+  @Prop({ required: requiredUnlessDeleted })
   email: string;
 
-  @Prop({ required: true })
+  @Prop({ required: requiredUnlessDeleted })
   password: string;
 
   @Prop()
@@ -30,6 +31,9 @@ export class MongoUser {
 
   @Prop()
   termsVersion: string;
+
+  @Prop({ default: false })
+  deleted?: boolean;
 }
 
 export type UserDocument = HydratedDocument<MongoUser> & SchemaTimestampsConfig;

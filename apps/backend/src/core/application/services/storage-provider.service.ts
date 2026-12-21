@@ -9,4 +9,5 @@ export interface StorageProvider {
   getPresignedUrls(
     requests: PresignedUrlRequest[],
   ): Promise<PresignedUrlResponse[]>;
+  deleteByUrls(urls: string[]): Promise<void>;
 }

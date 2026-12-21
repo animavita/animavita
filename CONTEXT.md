@@ -17,6 +17,10 @@ _Avoid_: requester, applicant, adoptee, client
 **Admin**
 A role that exists in `UserRole` but cannot currently be granted — `assignRole` refuses it deliberately. Out of scope for v2. See ADR-0006.
 
+**Deleted user**
+A User who deleted their account. The row stays but every personal field is cleared and it is marked `deleted`; other people see "Deleted user" where the name was. The email can be used to sign up again, as a new User. See ADR-0008.
+_Avoid_: removed user, banned user, inactive user
+
 ### Pets
 
 **Pet**

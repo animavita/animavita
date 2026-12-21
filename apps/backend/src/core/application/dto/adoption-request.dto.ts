@@ -1,6 +1,7 @@
 type Party = {
   id: string;
   name: string;
+  deleted: boolean;
 };
 
 type Reachable = Party & {

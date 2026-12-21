@@ -107,12 +107,14 @@ export class MongoAdoptionRequestDAO implements AdoptionRequestDao {
               _id: '$ownerData._id',
               name: '$ownerData.name',
               phoneNumber: '$ownerData.phoneNumber',
+              deleted: '$ownerData.deleted',
             },
           },
           adopter: {
             _id: '$adopterData._id',
             name: '$adopterData.name',
             phoneNumber: '$adopterData.phoneNumber',
+            deleted: '$adopterData.deleted',
           },
         },
       },
@@ -140,10 +142,12 @@ export class MongoAdoptionRequestDAO implements AdoptionRequestDao {
     const owner = {
       id: doc.pet.owner._id.toString(),
       name: doc.pet.owner.name,
+      deleted: doc.pet.owner.deleted === true,
     };
     const adopter = {
       id: doc.adopter._id.toString(),
       name: doc.adopter.name,
+      deleted: doc.adopter.deleted === true,
     };
 
     if (doc.contactShared) {

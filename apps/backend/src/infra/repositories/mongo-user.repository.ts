@@ -16,9 +16,8 @@ export class MongoUserRepository implements UserRepository {
   ) {}
 
   private _mapToUser(document: UserDocument): User {
-    return User.create({
+    const base = {
       id: document.id,
-      email: Email.create(document.email),
       password: document.password,
       name: document.name,
       phoneNumber: document.phoneNumber
@@ -34,7 +33,11 @@ export class MongoUserRepository implements UserRepository {
             document.location.coordinates[1],
           )
         : undefined,
-    });
+    };
+
+    return document.deleted
+      ? User.create({ ...base, deleted: true })
+      : User.create({ ...base, email: Email.create(document.email) });
   }
 
   async getById(id: string): Promise<User> {
@@ -50,6 +53,8 @@ export class MongoUserRepository implements UserRepository {
   }
 
   async getByEmail(email: string): Promise<User> {
+    if (!email) return null;
+
     const document = await this.userModel.findOne({ email });
 
     if (!document) return null;
@@ -70,6 +75,23 @@ export class MongoUserRepository implements UserRepository {
 
       if (user.role) {
         optionalData.role = user.role.getValue();
+      }
+
+      if (user.deleted) {
+        await this.userModel.findOneAndUpdate(
+          { _id: user.id },
+          {
+            $set: { deleted: true, name: '' },
+            $unset: {
+              email: '',
+              password: '',
+              phoneNumber: '',
+              photoUri: '',
+              location: '',
+            },
+          },
+        );
+        return;
       }
 
       await this.userModel.findOneAndUpdate(
