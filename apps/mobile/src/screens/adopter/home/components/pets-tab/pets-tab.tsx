@@ -15,7 +15,9 @@ import { useAdoption } from '../../hooks/use-adoption';
 import { useFilters } from '../../hooks/use-filters';
 import { useSearchRadius } from '../../hooks/use-search-radius';
 
+import { ActionsMenu } from '@/components/actions-menu/actions-menu';
 import { Delimiter } from '@/components/delimiter/delimiter';
+import { ReportSheet } from '@/components/report-sheet/report-sheet';
 import useLocale from '@/hooks/use-locale';
 import useProfile from '@/hooks/use-profile';
 import { useNavigation } from '@/navigation/use-navigation';
@@ -46,6 +48,7 @@ const PetsTab = () => {
   });
 
   const [swipedIds, setSwipedIds] = useState<Set<string>>(new Set());
+  const [reportedPetId, setReportedPetId] = useState<string | null>(null);
   const cards = pets.filter((p) => !swipedIds.has(p.id));
 
   const removeSwipedPet = (petId: string) => {
@@ -100,6 +103,15 @@ const PetsTab = () => {
     }
   };
 
+  const renderCardActions = (petId: string) => (
+    <ActionsMenu
+      iconColor="white"
+      items={[
+        { label: t('REPORT.ACTION'), icon: 'flag-outline', onPress: () => setReportedPetId(petId) },
+      ]}
+    />
+  );
+
   const renderContent = () => {
     if (!hasLocation) {
       return (
@@ -152,6 +164,7 @@ const PetsTab = () => {
             swipeProgress={swipeProgress}
             onGestureSwipe={handleGestureSwipe}
             onAnimationComplete={handleAnimationComplete}
+            renderActions={renderCardActions}
           />
         )}
       </>
@@ -180,6 +193,12 @@ const PetsTab = () => {
           />
         </Delimiter>
       )}
+
+      <ReportSheet
+        target={reportedPetId ? { type: 'pet', id: reportedPetId } : null}
+        onClose={() => setReportedPetId(null)}
+        onReported={() => deckRef.current?.swipeLeft()}
+      />
 
       <FiltersModal isOpen={isOpen} onClose={close} onApply={apply}>
         <SearchRadius currentRadius={searchRadius.value} onChange={searchRadius.change} />

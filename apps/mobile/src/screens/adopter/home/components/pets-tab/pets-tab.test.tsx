@@ -232,6 +232,69 @@ describe('PetsTab', () => {
       });
     });
 
+    describe('when the adopter reports a pet', () => {
+      const mittens = mockPets.find((pet) => pet.name === 'Mittens')!;
+
+      const reportTopPet = async (user: ReturnType<typeof renderWithProviders>['user']) => {
+        await waitFor(() => expect(screen.getByText('Mittens')).toBeVisible());
+        await user.press(screen.getByLabelText('Mais ações'));
+        await user.press(await screen.findByText('Denunciar'));
+        await user.press(await screen.findByText('Falso ou golpe'));
+        await user.press(screen.getByText('Enviar denúncia'));
+      };
+
+      it('reports the pet on top of the deck and removes it', async () => {
+        let body: unknown;
+        server.use(
+          http.post('*/api/v1/reports', async ({ request }) => {
+            body = await request.json();
+            return HttpResponse.json({ id: 'report1' }, { status: 201 });
+          })
+        );
+        const { user } = renderWithProviders(<PetsTab />);
+
+        await reportTopPet(user);
+
+        await waitFor(() =>
+          expect(mockToastShow).toHaveBeenCalledWith(
+            expect.objectContaining({ title: 'Denúncia enviada. Obrigado por avisar.' })
+          )
+        );
+        expect(body).toEqual({ target: { type: 'pet', id: mittens.id }, reason: 'fake_or_scam' });
+        await waitFor(() => expect(screen.queryByText('Mittens')).not.toBeOnTheScreen());
+      });
+
+      it('says the pet was already reported, and removes it', async () => {
+        server.use(http.post('*/api/v1/reports', () => HttpResponse.json({}, { status: 409 })));
+        const { user } = renderWithProviders(<PetsTab />);
+
+        await reportTopPet(user);
+
+        await waitFor(() =>
+          expect(mockToastShow).toHaveBeenCalledWith(
+            expect.objectContaining({ title: 'Você já denunciou isso.' })
+          )
+        );
+        await waitFor(() => expect(screen.queryByText('Mittens')).not.toBeOnTheScreen());
+      });
+
+      it('keeps the pet when the report fails', async () => {
+        server.use(http.post('*/api/v1/reports', () => HttpResponse.json({}, { status: 500 })));
+        const { user } = renderWithProviders(<PetsTab />);
+
+        await reportTopPet(user);
+
+        await waitFor(() =>
+          expect(mockToastShow).toHaveBeenCalledWith(
+            expect.objectContaining({
+              title: 'Não foi possível enviar a denúncia. Tente novamente.',
+            })
+          )
+        );
+        expect(screen.getByText('Mittens')).toBeVisible();
+      });
+    });
+
     describe('when user passes', () => {
       it('removes current pet from view when pressed', async () => {
         const { user } = renderWithProviders(<PetsTab />);

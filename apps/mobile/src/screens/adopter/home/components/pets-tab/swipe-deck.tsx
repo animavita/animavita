@@ -10,6 +10,7 @@ export type SwipeDeckProps = {
   swipeProgress: SharedValue<number>;
   onGestureSwipe?: (cardId: string, direction: 'left' | 'right') => void;
   onAnimationComplete: (cardId: string) => void;
+  renderActions?: (cardId: string) => React.ReactNode;
 };
 
 export type SwipeDeckRef = {
@@ -18,7 +19,7 @@ export type SwipeDeckRef = {
 };
 
 export const SwipeDeck = forwardRef<SwipeDeckRef, SwipeDeckProps>(
-  ({ cards, swipeProgress, onGestureSwipe, onAnimationComplete }, ref) => {
+  ({ cards, swipeProgress, onGestureSwipe, onAnimationComplete, renderActions }, ref) => {
     const activeCardRef = useRef<TinderCardRef>(null);
 
     useImperativeHandle(ref, () => ({
@@ -43,6 +44,7 @@ export const SwipeDeck = forwardRef<SwipeDeckRef, SwipeDeckProps>(
               age={card.maturity}
               size={card.size}
               isActive={isActive}
+              actions={isActive ? renderActions?.(card.id) : undefined}
               swipeProgress={swipeProgress}
               onSwipeComplete={(direction, isGesture) => {
                 if (isGesture && onGestureSwipe) {
