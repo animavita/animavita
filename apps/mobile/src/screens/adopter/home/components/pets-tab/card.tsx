@@ -1,7 +1,7 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef } from 'react';
+import React, { forwardRef, useEffect, useImperativeHandle, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Dimensions, Image, StyleSheet } from 'react-native';
+import { Dimensions, Image, StyleSheet, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   interpolate,
@@ -25,6 +25,7 @@ type TinderCardProps = {
   isActive: boolean;
   swipeProgress: SharedValue<number>;
   onSwipeComplete: (direction: 'left' | 'right', isGesture: boolean) => void;
+  actions?: React.ReactNode;
 };
 
 export type TinderCardRef = {
@@ -33,7 +34,7 @@ export type TinderCardRef = {
 };
 
 export const TinderCard = forwardRef<TinderCardRef, TinderCardProps>(
-  ({ image, name, age, size, isActive, swipeProgress, onSwipeComplete }, ref) => {
+  ({ image, name, age, size, isActive, swipeProgress, onSwipeComplete, actions }, ref) => {
     const { t } = useTranslation();
 
     const getAgeTranslation = (ageValue: string) => {
@@ -202,6 +203,7 @@ export const TinderCard = forwardRef<TinderCardRef, TinderCardProps>(
               {translatedSize} • {translatedAge}
             </Animated.Text>
           </LinearGradient>
+          {actions && <View style={styles.actions}>{actions}</View>}
         </Animated.View>
       </GestureDetector>
     );
@@ -232,5 +234,13 @@ const styles = StyleSheet.create({
     color: 'white',
     fontSize: 16,
     marginTop: 4,
+  },
+  actions: {
+    position: 'absolute',
+    top: 12,
+    right: 12,
+    padding: 6,
+    borderRadius: 999,
+    backgroundColor: 'rgba(0,0,0,0.35)',
   },
 });

@@ -1,9 +1,12 @@
 import { AdoptionRequestResponse, AdoptionRequestStatus } from '@animavita/types';
 import { Ionicons } from '@expo/vector-icons';
 import { Box, Button, HStack, Icon, Text, VStack, Badge, Divider } from 'native-base';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { ActionsMenu } from '@/components/actions-menu/actions-menu';
 import PageDelimiter from '@/components/delimiter/delimiter';
+import { ReportSheet } from '@/components/report-sheet/report-sheet';
 import SafeArea from '@/components/safe-area/safe-area';
 import Topbar from '@/components/topbar/topbar';
 import { useCancelAdoptionRequest } from '@/hooks/use-cancel-adoption-request/use-cancel-adoption-request';
@@ -27,6 +30,8 @@ export const AdoptionRequestDetail = ({ route }: AdoptionRequestDetailProps) => 
   const displayName = useDisplayName();
   const { cancel, isCancelling } = useCancelAdoptionRequest();
   const { request } = route.params;
+  const [isReporting, setIsReporting] = useState(false);
+  const otherParty = request.pet.owner;
 
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
@@ -46,7 +51,21 @@ export const AdoptionRequestDetail = ({ route }: AdoptionRequestDetailProps) => 
   return (
     <SafeArea>
       <PageDelimiter flex={1}>
-        <Topbar />
+        <Topbar
+          right={
+            !otherParty.deleted && (
+              <ActionsMenu
+                items={[
+                  {
+                    label: t('REPORT.ACTION'),
+                    icon: 'flag-outline',
+                    onPress: () => setIsReporting(true),
+                  },
+                ]}
+              />
+            )
+          }
+        />
         <VStack space={4} mt={4}>
           <Box bg="white" borderRadius="xl" shadow={2} p={4}>
             <HStack justifyContent="space-between" alignItems="center" mb={4}>
@@ -135,6 +154,10 @@ export const AdoptionRequestDetail = ({ route }: AdoptionRequestDetailProps) => 
           </VStack>
         )}
       </PageDelimiter>
+      <ReportSheet
+        target={isReporting ? { type: 'user', id: otherParty.id } : null}
+        onClose={() => setIsReporting(false)}
+      />
     </SafeArea>
   );
 };

@@ -57,6 +57,12 @@ jest.mock('native-base', () => {
     return React.createElement(actual.Box, { accessibilityLabel: 'Actionsheet' }, children);
   };
   MockActionsheet.Content = ({ children }) => React.createElement(actual.Box, null, children);
+  MockActionsheet.Item = ({ onPress, children }) =>
+    React.createElement(
+      actual.Pressable,
+      { onPress, accessibilityRole: 'button' },
+      React.createElement(actual.Text, null, children)
+    );
 
   const MockUseToast = jest.fn(() => ({
     show: jest.fn(),

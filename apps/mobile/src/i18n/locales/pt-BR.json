@@ -309,5 +309,27 @@
     "ERROR": "Não foi possível excluir sua conta. Tente novamente.",
     "CONFIRM": "Excluir minha conta",
     "CANCEL": "Cancelar"
+  },
+  "ACTIONS_MENU": {
+    "OPEN": "Mais ações"
+  },
+  "REPORT": {
+    "ACTION": "Denunciar",
+    "TITLE_PET": "Denunciar pet",
+    "TITLE_USER": "Denunciar usuário",
+    "REASON_LABEL": "Motivo",
+    "REASONS": {
+      "INAPPROPRIATE_CONTENT": "Foto ou texto inapropriado",
+      "SELLING_OR_ASKING_MONEY": "Venda do animal ou pedido de dinheiro",
+      "FAKE_OR_SCAM": "Falso ou golpe",
+      "OFFENSIVE_BEHAVIOUR": "Comportamento ofensivo",
+      "OTHER": "Outro"
+    },
+    "COMMENT_LABEL": "Comentário (opcional)",
+    "COMMENT_PLACEHOLDER": "Conte o que aconteceu",
+    "SEND": "Enviar denúncia",
+    "SENT": "Denúncia enviada. Obrigado por avisar.",
+    "ALREADY_REPORTED": "Você já denunciou isso.",
+    "ERROR": "Não foi possível enviar a denúncia. Tente novamente."
   }
 }
