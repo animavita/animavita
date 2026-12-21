@@ -1,7 +1,4 @@
-import {
-  NotFoundException,
-  UnprocessableEntityException,
-} from '@nestjs/common';
+import { NotFoundException, ConflictException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 
 import { userMock } from '../../test/mocks/user';
@@ -60,7 +57,7 @@ describe('UserService', () => {
       const { service, repository } = await setup();
       jest.spyOn(repository, 'findByEmail').mockResolvedValueOnce(userMock);
       await expect(service.create(userMock)).rejects.toThrowError(
-        UnprocessableEntityException,
+        ConflictException,
       );
     });
   });

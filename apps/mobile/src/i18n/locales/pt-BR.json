@@ -132,7 +132,9 @@
       "PASSWORD_EMPTY": "A senha não pode ser vazia",
       "PASSWORD_REQUIRED": "A senha é obrigatória",
       "PASSWORD_MIN": "A senha precisa ter no mínimo 6 caracteres",
-      "TERMS_REQUIRED": "Você precisa aceitar os Termos de Uso e a Política de Privacidade"
+      "TERMS_REQUIRED": "Você precisa aceitar os Termos de Uso e a Política de Privacidade",
+      "EMAIL_TAKEN": "Este e-mail já está em uso.",
+      "GENERIC": "Não foi possível criar sua conta. Tente novamente."
     }
   },
   "HOME": {

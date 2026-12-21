@@ -1,6 +1,7 @@
 import { SignUpRequest, UserType } from '@animavita/types';
 import { signUpValidationSchema } from '@animavita/validation-schemas';
 import { joiResolver } from '@hookform/resolvers/joi';
+import { isAxiosError } from 'axios';
 import { Button, Checkbox, FormControl, Stack, Text, useToast } from 'native-base';
 import { FormProvider, useController, useForm, useFormContext } from 'react-hook-form';
 import { KeyboardAvoidingView } from 'react-native';
@@ -72,7 +73,21 @@ const Form = () => {
       return;
     }
 
-    await registerUser(user);
+    try {
+      await registerUser(user);
+    } catch (error) {
+      const emailTaken = isAxiosError(error) && error.response?.status === 409;
+
+      if (emailTaken) signupForm.setError('email', { type: 'taken' });
+
+      toast.show({
+        description: t(
+          emailTaken
+            ? 'SIGN_UP.FORM_ERROR_MESSAGES.EMAIL_TAKEN'
+            : 'SIGN_UP.FORM_ERROR_MESSAGES.GENERIC'
+        ),
+      });
+    }
   };
 
   return (

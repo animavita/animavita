@@ -73,6 +73,22 @@ describe('Authentication (e2e)', () => {
       await app.close();
     });
 
+    it('is a conflict when the email is already taken', async () => {
+      const { app } = await setup();
+
+      await request(app.getHttpServer())
+        .post('/api/v1/auth/signUp')
+        .send(signUpMock)
+        .expect(201);
+
+      await request(app.getHttpServer())
+        .post('/api/v1/auth/signUp')
+        .send(signUpMock)
+        .expect(409);
+
+      await app.close();
+    });
+
     it('rejects a sign up that did not accept the terms', async () => {
       const { app } = await setup();
 
