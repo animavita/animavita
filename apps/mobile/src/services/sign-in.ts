@@ -48,7 +48,7 @@ export const handleTokenRefreshError = async (error: any) => {
     return Promise.reject(error);
   }
 
-  if (originalRequest?.url === REFRESH_TOKEN_URL) {
+  if (originalRequest?.url === REFRESH_TOKEN_URL || originalRequest?._retried) {
     return Promise.reject(error);
   }
 
@@ -75,6 +75,7 @@ export const handleTokenRefreshError = async (error: any) => {
 
     const renewedTokens = await refreshTokenPromise;
 
+    originalRequest._retried = true;
     originalRequest.headers['Authorization'] = setAuthorizationHeader(renewedTokens.accessToken);
     return client(originalRequest);
   } catch (refreshError) {

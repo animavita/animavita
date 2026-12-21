@@ -52,6 +52,30 @@ describe('sign-in service', () => {
       expect(SecureStoreHelpers.getUserCredentials).not.toHaveBeenCalled();
     });
 
+    it('rejects without refreshing again when the retried request also gets a 401', async () => {
+      const mockCredentials = {
+        accessToken: 'old-access-token',
+        refreshToken: 'valid-refresh-token',
+        sessionId: 'session-123',
+      };
+      jest.spyOn(SecureStoreHelpers, 'getUserCredentials').mockResolvedValue(mockCredentials);
+      jest.spyOn(SecureStoreHelpers, 'saveUserCredentials').mockResolvedValue(undefined);
+
+      const mockClient = client as jest.MockedFunction<any>;
+      (mockClient.get as jest.Mock).mockResolvedValue({ data: mockCredentials });
+
+      const originalRequest = { url: '/auth/deleteAccount', headers: {} };
+      const error = { response: { status: 401 }, config: originalRequest };
+      mockClient.mockImplementationOnce(() => handleTokenRefreshError(error));
+
+      await expect(handleTokenRefreshError(error)).rejects.toEqual(error);
+
+      expect(mockClient.get).toHaveBeenCalledTimes(1);
+      expect(mockClient).toHaveBeenCalledTimes(1);
+      jest.restoreAllMocks();
+      (mockClient.get as jest.Mock).mockReset();
+    });
+
     it('rejects with error when no credentials are stored', async () => {
       jest.spyOn(SecureStoreHelpers, 'getUserCredentials').mockResolvedValueOnce(null);
 
