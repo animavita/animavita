@@ -24,6 +24,8 @@ export default class FindNearestPets {
   async execute(input: Input) {
     const adopter = await this.userService.findById(input.adopterId);
 
+    if (!adopter.location) return [];
+
     const requestedPetIds = await this.adoptionRequestDao.getRequestedPetIds(
       input.adopterId,
     );

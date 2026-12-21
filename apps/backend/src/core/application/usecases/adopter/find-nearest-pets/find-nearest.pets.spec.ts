@@ -131,6 +131,21 @@ describe.only('FindNearestPets', () => {
       });
     });
 
+    describe('when the adopter has not shared a location', () => {
+      it('returns no pets', async () => {
+        const withoutLocationId = await createAdopter(
+          userFactory.build({ location: undefined }),
+        );
+
+        const pets = await findNearestPets.execute({
+          radius: 2,
+          adopterId: withoutLocationId,
+        });
+
+        expect(pets).toEqual([]);
+      });
+    });
+
     describe('when adopter has already requested a pet', () => {
       it('filters out the requested pet from the results', async () => {
         const petsBeforeRequest = await findNearestPets.execute({
