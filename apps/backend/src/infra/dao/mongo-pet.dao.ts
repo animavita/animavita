@@ -25,7 +25,10 @@ export class MongoPetDAO implements PetDao {
       .find({
         location: {
           $geoWithin: {
-            $centerSphere: [coordinates, finalRadius / RADIUS_OF_EARTH],
+            $centerSphere: [
+              [coordinates.longitude, coordinates.latitude],
+              finalRadius / RADIUS_OF_EARTH,
+            ],
           },
         },
       })
