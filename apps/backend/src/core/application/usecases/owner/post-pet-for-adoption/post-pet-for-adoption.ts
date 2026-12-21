@@ -6,7 +6,7 @@ import PetRepository, {
 import UserRepository, {
   USER_REPOSITORY,
 } from '../../../repositories/user.repository';
-import { NotFoundError, UnauthorizedError } from '../../../../domain/errors';
+import { NotFoundError, ForbiddenError } from '../../../../domain/errors';
 
 export type PostPetForAdoptionInput = {
   name: string;
@@ -34,7 +34,7 @@ export default class PostPetForAdoption {
     }
 
     if (!user.role.isOwner) {
-      throw new UnauthorizedError(
+      throw new ForbiddenError(
         'User is not authorized to post a pet for adoption',
       );
     }

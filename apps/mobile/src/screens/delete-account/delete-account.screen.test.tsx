@@ -73,7 +73,7 @@ describe('Delete account screen', () => {
   it('shows an error and keeps the user signed in when the password is wrong', async () => {
     server.use(
       http.post('*/api/v1/auth/deleteAccount', () =>
-        HttpResponse.json({ message: 'Wrong password' }, { status: 401 })
+        HttpResponse.json({ message: 'Wrong password' }, { status: 403 })
       )
     );
     renderWithProviders(<DeleteAccountScreen />);
@@ -112,6 +112,18 @@ describe('Delete account screen', () => {
 
     await waitFor(() => expect(mockSignOut).toHaveBeenCalledTimes(1));
     expect(body).toEqual({ password: 'Password123' });
+  });
+
+  it('shows and hides the password', () => {
+    renderWithProviders(<DeleteAccountScreen />);
+
+    expect(screen.getByPlaceholderText('Senha')).toHaveProp('secureTextEntry', true);
+
+    fireEvent.press(screen.getByLabelText('Mostrar senha'));
+    expect(screen.getByPlaceholderText('Senha')).toHaveProp('secureTextEntry', false);
+
+    fireEvent.press(screen.getByLabelText('Ocultar senha'));
+    expect(screen.getByPlaceholderText('Senha')).toHaveProp('secureTextEntry', true);
   });
 
   it('goes back without deleting when the user cancels', () => {

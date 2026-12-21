@@ -76,7 +76,7 @@ describe('Delete account (e2e)', () => {
         .post('/api/v1/auth/deleteAccount')
         .auth(accessToken, { type: 'bearer' })
         .send({ password: 'not-the-password' })
-        .expect(401);
+        .expect(403);
 
       await request(server)
         .post('/api/v1/auth/signIn')

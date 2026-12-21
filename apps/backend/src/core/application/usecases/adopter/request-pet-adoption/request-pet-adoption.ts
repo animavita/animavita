@@ -11,7 +11,7 @@ import UserRepository, {
 } from '../../../repositories/user.repository';
 import {
   NotFoundError,
-  UnauthorizedError,
+  ForbiddenError,
   ConflictError,
 } from '../../../../domain/errors';
 
@@ -38,7 +38,7 @@ export default class RequestPetAdoption {
     }
 
     if (!user.role.isAdopter) {
-      throw new UnauthorizedError(
+      throw new ForbiddenError(
         'User is not authorized to request pet adoption',
       );
     }

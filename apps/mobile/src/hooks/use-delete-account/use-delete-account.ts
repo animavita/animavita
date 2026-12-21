@@ -8,7 +8,7 @@ import { deleteAccount } from '@/services/user';
 export type DeleteAccountError = 'WRONG_PASSWORD' | 'GENERIC';
 
 const toError = (error: unknown): DeleteAccountError =>
-  isAxiosError(error) && error.response?.status === 401 ? 'WRONG_PASSWORD' : 'GENERIC';
+  isAxiosError(error) && error.response?.status === 403 ? 'WRONG_PASSWORD' : 'GENERIC';
 
 const useDeleteAccount = () => {
   const { signOut } = useAuth();

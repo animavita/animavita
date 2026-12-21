@@ -5,7 +5,7 @@ import AdoptionRequestRepository, {
 import UserRepository, {
   USER_REPOSITORY,
 } from '../../../repositories/user.repository';
-import { NotFoundError, UnauthorizedError } from '../../../../domain/errors';
+import { NotFoundError, ForbiddenError } from '../../../../domain/errors';
 
 export type CancelAdoptionRequestInput = {
   requestId: string;
@@ -32,7 +32,7 @@ export default class CancelAdoptionRequest {
     }
 
     if (!adopter.role.isAdopter) {
-      throw new UnauthorizedError(
+      throw new ForbiddenError(
         'User is not authorized to cancel adoption requests',
       );
     }
@@ -46,7 +46,7 @@ export default class CancelAdoptionRequest {
     }
 
     if (request.adopterId !== adopter.id) {
-      throw new UnauthorizedError(
+      throw new ForbiddenError(
         "You're not authorized to cancel this adoption request",
       );
     }

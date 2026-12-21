@@ -17,6 +17,17 @@ jest.mock('native-base', () => ({
   }),
 }));
 
+const SAO_PAULO = { latitude: -23.55052, longitude: -46.633308 };
+let mockLocation: typeof SAO_PAULO | undefined = SAO_PAULO;
+jest.mock('@/hooks/use-auth-provider', () => ({
+  useAuth: () => ({ user: { name: 'Ada Lovelace', role: 'adopter', location: mockLocation } }),
+}));
+
+const mockNavigate = jest.fn();
+jest.mock('@/navigation/use-navigation', () => ({
+  useNavigation: () => ({ navigate: mockNavigate, goBack: jest.fn() }),
+}));
+
 jest.mock('@/services/local-storage', () => ({
   getSearchRadius: jest.fn().mockResolvedValue(null),
   saveSearchRadius: jest.fn().mockResolvedValue(undefined),
@@ -87,6 +98,37 @@ const mockPets: PetNearMeResponse[] = [
 describe('PetsTab', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockLocation = SAO_PAULO;
+  });
+
+  describe('when the adopter has not shared a location', () => {
+    beforeEach(() => {
+      mockLocation = undefined;
+    });
+
+    it('asks them to share it instead of searching for pets', async () => {
+      const searched = jest.fn();
+      server.use(
+        http.get('*/api/v1/pets/nearMe', () => {
+          searched();
+          return HttpResponse.json([]);
+        })
+      );
+      renderWithProviders(<PetsTab />);
+
+      expect(await screen.findByText('Compartilhe sua localização')).toBeOnTheScreen();
+      expect(screen.queryByText('Nenhum pet por perto')).toBeNull();
+      expect(searched).not.toHaveBeenCalled();
+      expect(screen.queryByText('Filtrar')).toBeNull();
+    });
+
+    it('opens the location screen', async () => {
+      renderWithProviders(<PetsTab />);
+
+      fireEvent.press(await screen.findByText('Compartilhar localização'));
+
+      expect(mockNavigate).toHaveBeenCalledWith('GeoLocation');
+    });
   });
 
   describe('loading state', () => {

@@ -1,5 +1,3 @@
-import { Ionicons } from '@expo/vector-icons';
-import { Center, Icon, Text } from 'native-base';
 import React from 'react';
 import Animated, {
   useAnimatedStyle,
@@ -8,6 +6,8 @@ import Animated, {
   interpolate,
   Extrapolation,
 } from 'react-native-reanimated';
+
+import { StatusState } from './status-state';
 
 import useLocale from '@/hooks/use-locale';
 
@@ -32,15 +32,14 @@ export const EmptyState = ({ hasPets, swipeProgress, isLastCard }: EmptyStatePro
 
   return (
     <Animated.View style={[{ flex: 1 }, animatedStyle]}>
-      <Center flex="1" paddingX="6">
-        <Icon as={Ionicons} name="paw" size="64px" color="gray.400" mb="4" />
-        <Text fontSize="xl" fontWeight="bold" color="gray.600" textAlign="center" mb="2">
-          {hasPets ? t('HOME.NO_MORE_PETS') : t('HOME.NO_PETS_NEARBY')}
-        </Text>
-        <Text fontSize="md" color="gray.500" textAlign="center">
-          {hasPets ? t('HOME.NO_MORE_PETS_DESCRIPTION') : t('HOME.NO_PETS_NEARBY_DESCRIPTION')}
-        </Text>
-      </Center>
+      <StatusState
+        icon="paw"
+        iconColor="gray.400"
+        title={hasPets ? t('HOME.NO_MORE_PETS') : t('HOME.NO_PETS_NEARBY')}
+        description={
+          hasPets ? t('HOME.NO_MORE_PETS_DESCRIPTION') : t('HOME.NO_PETS_NEARBY_DESCRIPTION')
+        }
+      />
     </Animated.View>
   );
 };

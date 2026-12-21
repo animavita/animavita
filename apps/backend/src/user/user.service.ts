@@ -1,7 +1,7 @@
 import {
+  ConflictException,
   Injectable,
   NotFoundException,
-  UnprocessableEntityException,
 } from '@nestjs/common';
 import {
   CreateUserRequest,
@@ -17,8 +17,7 @@ export class UserService {
   async create(user: CreateUserRequest): Promise<UserResponse> {
     const foundUser = await this.userRepository.findByEmail(user.email);
 
-    if (foundUser)
-      throw new UnprocessableEntityException('Email already taken');
+    if (foundUser) throw new ConflictException('Email already taken');
 
     return this.userRepository.create(user);
   }

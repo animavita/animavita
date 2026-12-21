@@ -14,6 +14,12 @@ jest.mock('@/hooks/use-auth-provider', () => ({
   })),
 }));
 
+const mockShowToast = jest.fn();
+jest.mock('native-base', () => ({
+  ...jest.requireActual('native-base'),
+  useToast: () => ({ show: mockShowToast, isActive: () => false }),
+}));
+
 const fillCredentials = () => {
   fireEvent.changeText(screen.getByPlaceholderText(/nome completo/i), 'John Due');
   fireEvent.changeText(screen.getByPlaceholderText(/email/i), 'john@email.com');
@@ -32,6 +38,7 @@ describe('SignUp Form', () => {
   beforeEach(() => {
     signUpBodies = [];
     mockSignIn.mockClear();
+    mockShowToast.mockClear();
     server.use(
       http.post('*/api/v1/auth/signUp', async ({ request }) => {
         signUpBodies.push(await request.json());
@@ -64,6 +71,43 @@ describe('SignUp Form', () => {
       expect(signUpBodies).toEqual([
         { name: 'John Due', email: 'john@email.com', password: '12345678', acceptedTerms: true },
       ]);
+    });
+  });
+
+  describe('when the sign up fails', () => {
+    const submitAcceptedForm = async () => {
+      renderWithProviders(<SignUpForm />);
+      fillCredentials();
+      fireEvent.press(screen.getByRole('checkbox', { name: /aceito os termos de uso/i }));
+      await submit();
+    };
+
+    it('says the email is taken when it is', async () => {
+      server.use(
+        http.post('*/api/v1/auth/signUp', () =>
+          HttpResponse.json({ message: 'Email already taken' }, { status: 409 })
+        )
+      );
+
+      await submitAcceptedForm();
+
+      await waitFor(() =>
+        expect(mockShowToast).toHaveBeenCalledWith({ description: 'Este e-mail já está em uso.' })
+      );
+      expect(mockSignIn).not.toHaveBeenCalled();
+    });
+
+    it('shows a generic error for any other failure', async () => {
+      server.use(http.post('*/api/v1/auth/signUp', () => new HttpResponse(null, { status: 500 })));
+
+      await submitAcceptedForm();
+
+      await waitFor(() =>
+        expect(mockShowToast).toHaveBeenCalledWith({
+          description: 'Não foi possível criar sua conta. Tente novamente.',
+        })
+      );
+      expect(mockSignIn).not.toHaveBeenCalled();
     });
   });
 

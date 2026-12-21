@@ -132,7 +132,9 @@
       "PASSWORD_EMPTY": "A senha não pode ser vazia",
       "PASSWORD_REQUIRED": "A senha é obrigatória",
       "PASSWORD_MIN": "A senha precisa ter no mínimo 6 caracteres",
-      "TERMS_REQUIRED": "Você precisa aceitar os Termos de Uso e a Política de Privacidade"
+      "TERMS_REQUIRED": "Você precisa aceitar os Termos de Uso e a Política de Privacidade",
+      "EMAIL_TAKEN": "Este e-mail já está em uso.",
+      "GENERIC": "Não foi possível criar sua conta. Tente novamente."
     }
   },
   "HOME": {
@@ -147,6 +149,9 @@
     "NO_PETS_NEARBY_DESCRIPTION": "Não encontramos nenhum pet disponível para adoção na sua região. Tente ajustar os filtros ou verifique novamente mais tarde.",
     "NO_MORE_PETS": "Você viu todos os pets!",
     "NO_MORE_PETS_DESCRIPTION": "Não há mais pets para mostrar no momento. Volte mais tarde para ver novos amiguinhos disponíveis para adoção.",
+    "SHARE_LOCATION_TITLE": "Compartilhe sua localização",
+    "SHARE_LOCATION_DESCRIPTION": "Precisamos saber onde você está para mostrar os pets disponíveis perto de você.",
+    "SHARE_LOCATION_BUTTON": "Compartilhar localização",
     "ADOPTION_REQUEST_SUCCESS": "Solicitação de adoção enviada com sucesso!",
     "ADOPTION_REQUEST_ERROR": "Erro ao enviar solicitação de adoção. Tente novamente.",
     "FILTERS_MODAL": {
@@ -284,7 +289,8 @@
   "DELETED_USER": "Usuário excluído",
   "DELETE_ACCOUNT": {
     "TITLE": "Excluir conta",
-    "INTRO": "Isso não pode ser desfeito. Veja o que vai acontecer:",
+    "INTRO": "Essa ação é permanente e não pode ser desfeita.",
+    "CONSEQUENCES_TITLE": "O que vai acontecer",
     "CONSEQUENCES": {
       "EVERYONE_PERSONAL_DATA": "Seus dados pessoais serão apagados: nome, e-mail, telefone, localização e foto.",
       "EVERYONE_DELETED_USER": "As outras pessoas verão \"Usuário excluído\" no lugar do seu nome.",
@@ -296,6 +302,8 @@
     },
     "PASSWORD_LABEL": "Digite sua senha para confirmar",
     "PASSWORD_PLACEHOLDER": "Senha",
+    "SHOW_PASSWORD": "Mostrar senha",
+    "HIDE_PASSWORD": "Ocultar senha",
     "WRONG_PASSWORD": "Senha incorreta.",
     "ERROR": "Não foi possível excluir sua conta. Tente novamente.",
     "CONFIRM": "Excluir minha conta",

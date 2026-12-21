@@ -15,6 +15,11 @@ import { useNavigation } from '@/navigation/use-navigation';
 // making location optional since it's gonna be provided in another screen
 const signupSchema = signUpValidationSchema.fork(['location'], (schema) => schema.optional());
 
+const ERROR_KEYS = {
+  EMAIL_TAKEN: 'SIGN_UP.FORM_ERROR_MESSAGES.EMAIL_TAKEN',
+  GENERIC: 'SIGN_UP.FORM_ERROR_MESSAGES.GENERIC',
+} as const;
+
 type SignUpFormValues = Partial<UserType> & { acceptedTerms?: boolean };
 
 type RegisterUserFormProps = {
@@ -72,7 +77,13 @@ const Form = () => {
       return;
     }
 
-    await registerUser(user);
+    const error = await registerUser(user);
+
+    if (!error) return;
+
+    if (error === 'EMAIL_TAKEN') signupForm.setError('email', { type: 'taken' });
+
+    toast.show({ description: t(ERROR_KEYS[error]) });
   };
 
   return (

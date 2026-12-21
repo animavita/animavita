@@ -1,11 +1,16 @@
 import { Coordinates, SignUpRequest, UserType } from '@animavita/types';
 import { useMutation } from '@tanstack/react-query';
-import { AxiosError } from 'axios';
+import { AxiosError, isAxiosError } from 'axios';
 
 import { useAuth } from '../use-auth-provider';
 
 import { useNavigation } from '@/navigation/use-navigation';
 import { completeSignUp, signUp } from '@/services/sign-up';
+
+export type SignUpError = 'EMAIL_TAKEN' | 'GENERIC';
+
+const toSignUpError = (error: unknown): SignUpError =>
+  isAxiosError(error) && error.response?.status === 409 ? 'EMAIL_TAKEN' : 'GENERIC';
 
 const useUserRegister = () => {
   const auth = useAuth();
@@ -21,11 +26,13 @@ const useUserRegister = () => {
 
   const registerUser = async (
     user: Pick<SignUpRequest, 'name' | 'email' | 'password' | 'acceptedTerms'>
-  ) => {
-    const response = await mutation.mutateAsync(user);
-    const credentials = response.data;
-
-    auth.signIn(credentials);
+  ): Promise<SignUpError | undefined> => {
+    try {
+      const response = await mutation.mutateAsync(user);
+      auth.signIn(response.data);
+    } catch (error) {
+      return toSignUpError(error);
+    }
   };
 
   const complete = async (coordinates: Coordinates) => {
