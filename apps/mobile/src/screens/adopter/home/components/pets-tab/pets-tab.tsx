@@ -5,18 +5,18 @@ import { useSharedValue } from 'react-native-reanimated';
 
 import { ActionButtons } from './action-buttons';
 import { EmptyState } from './empty-state';
-import { ErrorState } from './error-state';
 import { SearchRadius } from './filters/search-radius';
 import { FiltersModal } from './filters-modal';
 import { FiltersTrigger } from './filters-trigger';
 import { LoadingState } from './loading-state';
-import { ShareLocationState } from './share-location-state';
+import { StatusState } from './status-state';
 import { SwipeDeck, SwipeDeckRef } from './swipe-deck';
 import { useAdoption } from '../../hooks/use-adoption';
 import { useFilters } from '../../hooks/use-filters';
 import { useSearchRadius } from '../../hooks/use-search-radius';
 
 import { Delimiter } from '@/components/delimiter/delimiter';
+import useLocale from '@/hooks/use-locale';
 import useProfile from '@/hooks/use-profile';
 import { useNavigation } from '@/navigation/use-navigation';
 import { getPetsNearMe } from '@/services/pets';
@@ -29,6 +29,7 @@ const PetsTab = () => {
   const { isOpen, open, close, apply, appliedCount } = useFilters({ filters: [searchRadius] });
   const { hasLocation } = useProfile();
   const { navigate } = useNavigation();
+  const { t } = useLocale();
 
   const {
     data: pets = [],
@@ -101,11 +102,31 @@ const PetsTab = () => {
 
   const renderContent = () => {
     if (!hasLocation) {
-      return <ShareLocationState onShare={() => navigate('GeoLocation')} />;
+      return (
+        <StatusState
+          icon="location-outline"
+          iconColor="primary.400"
+          title={t('HOME.SHARE_LOCATION_TITLE')}
+          description={t('HOME.SHARE_LOCATION_DESCRIPTION')}
+          action={{
+            label: t('HOME.SHARE_LOCATION_BUTTON'),
+            icon: 'navigate',
+            onPress: () => navigate('GeoLocation'),
+          }}
+        />
+      );
     }
 
     if (error) {
-      return <ErrorState onRetry={() => refetch()} />;
+      return (
+        <StatusState
+          icon="alert-circle-outline"
+          iconColor="red.400"
+          title={t('ERRORS.GENERIC')}
+          description={t('ERRORS.LOAD_PETS_ERROR')}
+          action={{ label: t('ERRORS.RETRY_BUTTON'), icon: 'refresh', onPress: () => refetch() }}
+        />
+      );
     }
 
     if (isLoading) {
