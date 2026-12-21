@@ -247,6 +247,7 @@ describe('AdoptionRequestDetail (Adopter)', () => {
         params: {
           request: {
             ...mockRequest,
+            contactShared: false as const,
             pet: {
               ...mockRequest.pet,
               owner: { ...mockRequest.pet.owner, name: '', deleted: true },
