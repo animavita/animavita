@@ -28,6 +28,7 @@ const useProfile = () => {
     role: auth.user.role,
     isAdopter,
     isOwner,
+    hasLocation: !!auth.user.location,
   };
 };
 

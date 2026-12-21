@@ -10,12 +10,15 @@ import { SearchRadius } from './filters/search-radius';
 import { FiltersModal } from './filters-modal';
 import { FiltersTrigger } from './filters-trigger';
 import { LoadingState } from './loading-state';
+import { ShareLocationState } from './share-location-state';
 import { SwipeDeck, SwipeDeckRef } from './swipe-deck';
 import { useAdoption } from '../../hooks/use-adoption';
 import { useFilters } from '../../hooks/use-filters';
 import { useSearchRadius } from '../../hooks/use-search-radius';
 
 import { Delimiter } from '@/components/delimiter/delimiter';
+import useProfile from '@/hooks/use-profile';
+import { useNavigation } from '@/navigation/use-navigation';
 import { getPetsNearMe } from '@/services/pets';
 import { QUERY_KEYS } from '@/services/query-keys';
 
@@ -24,6 +27,8 @@ const PetsTab = () => {
   const deckRef = useRef<SwipeDeckRef>(null);
   const searchRadius = useSearchRadius();
   const { isOpen, open, close, apply, appliedCount } = useFilters({ filters: [searchRadius] });
+  const { hasLocation } = useProfile();
+  const { navigate } = useNavigation();
 
   const {
     data: pets = [],
@@ -36,6 +41,7 @@ const PetsTab = () => {
       const response = await getPetsNearMe(searchRadius.value);
       return response.data;
     },
+    enabled: hasLocation,
   });
 
   const [swipedIds, setSwipedIds] = useState<Set<string>>(new Set());
@@ -94,6 +100,10 @@ const PetsTab = () => {
   };
 
   const renderContent = () => {
+    if (!hasLocation) {
+      return <ShareLocationState onShare={() => navigate('GeoLocation')} />;
+    }
+
     if (error) {
       return <ErrorState onRetry={() => refetch()} />;
     }
@@ -131,7 +141,7 @@ const PetsTab = () => {
     <Box flex="1">
       <Delimiter>
         <Box marginY="4" display="flex" flexDirection="row" justifyContent="space-between">
-          <FiltersTrigger onPress={open} appliedCount={appliedCount} />
+          {hasLocation && <FiltersTrigger onPress={open} appliedCount={appliedCount} />}
         </Box>
       </Delimiter>
 
