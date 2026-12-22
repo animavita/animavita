@@ -68,6 +68,12 @@ _Avoid_: meeting, match, connection, introduction
 An Adopter privately bookmarking a Pet, unique per `{petId, adopterId}` and freely toggled. It creates no Adoption Request and does not notify the Owner. The collection of an Adopter's likes is their **Wishlist**. See ADR-0005.
 _Avoid_: favourite, save, star, bookmark
 
+### Moderation
+
+**Report**
+A user flagging a Pet or another User for the maintainer to review, with a reason (`inappropriate_content`, `selling_or_asking_money`, `fake_or_scam`, `offensive_behaviour`, `other`) and an optional comment. An Adopter reports Pets from Nearest Pets; either side of an Adoption Request reports the other person. One per reporter and target. A reported Pet no longer appears in that Adopter's Nearest Pets. Reports are kept when either side deletes their account. See ADR-0009.
+_Avoid_: flag, complaint, abuse report
+
 ## Known vocabulary debt
 
 The shared types in `@animavita/types` predate this glossary and contradict it. Do not copy these names into new code, and prefer the glossary term when writing tickets:
