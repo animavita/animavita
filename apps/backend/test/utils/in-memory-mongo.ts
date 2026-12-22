@@ -33,6 +33,14 @@ import { ADOPTION_REQUEST_REPOSITORY } from '../../src/core/application/reposito
 import { MongoAdoptionRequestRepository } from '../../src/infra/repositories/mongo-adoption-request.repository';
 import { ADOPTION_REQUEST_DAO } from '../../src/core/application/dao/adoption-request.dao';
 import { MongoAdoptionRequestDAO } from '../../src/infra/dao/mongo-adoption-request.dao';
+import {
+  MongoReport,
+  ReportSchema,
+} from '../../src/infra/mongo/schemas/report.schema';
+import { REPORT_REPOSITORY } from '../../src/core/application/repositories/report.repository';
+import { MongoReportRepository } from '../../src/infra/repositories/mongo-report.repository';
+import { REPORT_DAO } from '../../src/core/application/dao/report.dao';
+import { MongoReportDAO } from '../../src/infra/dao/mongo-report.dao';
 
 let mongod: MongoMemoryReplSet;
 
@@ -58,6 +66,7 @@ export const rootMongooseTestModule = (options: MongooseModuleOptions = {}) =>
       { name: MongoUserV2.name, schema: UserSchemaV2 },
       { name: MongoUserSession.name, schema: UserSessionSchema },
       { name: MongoAdoptionRequest.name, schema: AdoptionRequestSchema },
+      { name: MongoReport.name, schema: ReportSchema },
     ]),
     rootMongooseTestModule(),
   ],
@@ -90,6 +99,14 @@ export const rootMongooseTestModule = (options: MongooseModuleOptions = {}) =>
       provide: ADOPTION_REQUEST_DAO,
       useClass: MongoAdoptionRequestDAO,
     },
+    {
+      provide: REPORT_REPOSITORY,
+      useClass: MongoReportRepository,
+    },
+    {
+      provide: REPORT_DAO,
+      useClass: MongoReportDAO,
+    },
   ],
   exports: [
     UserRepository,
@@ -99,6 +116,8 @@ export const rootMongooseTestModule = (options: MongooseModuleOptions = {}) =>
     USER_SESSION_REPOSITORY,
     ADOPTION_REQUEST_REPOSITORY,
     ADOPTION_REQUEST_DAO,
+    REPORT_REPOSITORY,
+    REPORT_DAO,
     MongooseModule.forFeature([{ name: MongoPet.name, schema: PetSchema }]),
   ],
 })

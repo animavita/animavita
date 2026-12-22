@@ -261,4 +261,26 @@ describe('AdoptionRequestDetail (Adopter)', () => {
       expect(screen.getByText('Usuário excluído')).toBeVisible();
     });
   });
+
+  describe('reporting the owner', () => {
+    it('sends a report about the owner without a comment', async () => {
+      let body: unknown;
+      server.use(
+        http.post('*/api/v1/reports', async ({ request }) => {
+          body = await request.json();
+          return HttpResponse.json({ id: 'report1' }, { status: 201 });
+        })
+      );
+      const { user } = renderWithProviders(<AdoptionRequestDetail route={route} />);
+
+      await user.press(screen.getByLabelText('Mais ações'));
+      await user.press(await screen.findByText('Denunciar'));
+      await user.press(await screen.findByText('Falso ou golpe'));
+      await user.press(screen.getByText('Enviar denúncia'));
+
+      await waitFor(() =>
+        expect(body).toEqual({ target: { type: 'user', id: 'owner1' }, reason: 'fake_or_scam' })
+      );
+    });
+  });
 });
