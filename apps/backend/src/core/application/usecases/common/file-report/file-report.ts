@@ -15,10 +15,6 @@ import PetRepository, {
 import UserRepository, {
   USER_REPOSITORY,
 } from '../../../repositories/user.repository';
-import {
-  ADOPTION_REQUEST_DAO,
-  AdoptionRequestDao,
-} from '../../../dao/adoption-request.dao';
 import { EMAIL_SERVICE, EmailService } from '../../../services/email.service';
 
 export const MODERATION_INBOX = 'moderation@animavita.pet';
@@ -48,8 +44,6 @@ export default class FileReport {
     private readonly petRepository: PetRepository,
     @Inject(USER_REPOSITORY)
     private readonly userRepository: UserRepository,
-    @Inject(ADOPTION_REQUEST_DAO)
-    private readonly adoptionRequestDao: AdoptionRequestDao,
     @Inject(EMAIL_SERVICE)
     private readonly emailService: EmailService,
   ) {}
@@ -113,6 +107,10 @@ export default class FileReport {
     reporter: User,
     userId: string,
   ): Promise<DescribedTarget> {
+    if (reporter.id === userId) {
+      throw new ForbiddenError('You cannot report yourself');
+    }
+
     const user = await this.userRepository.getById(userId);
 
     if (!user) {
@@ -123,30 +121,10 @@ export default class FileReport {
       throw new ForbiddenError('This user deleted their account');
     }
 
-    if (!(await this.shareAnAdoptionRequest(reporter, userId))) {
-      throw new ForbiddenError(
-        'You can only report someone you have an adoption request with',
-      );
-    }
-
     return {
       name: user.name,
       lines: [`Target: User ${describeUser(user)}`],
     };
-  }
-
-  private async shareAnAdoptionRequest(reporter: User, otherUserId: string) {
-    if (reporter.isAdopter) {
-      const requests = await this.adoptionRequestDao.getByAdopter(reporter.id);
-      return requests.some((request) => request.pet.owner.id === otherUserId);
-    }
-
-    if (reporter.isOwner) {
-      const requests = await this.adoptionRequestDao.getByOwner(reporter.id);
-      return requests.some((request) => request.adopter.id === otherUserId);
-    }
-
-    return false;
   }
 
   private async notifyModeration(
