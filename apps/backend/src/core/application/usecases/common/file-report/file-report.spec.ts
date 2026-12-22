@@ -197,16 +197,21 @@ describe('FileReport', () => {
       ).toBe(true);
     });
 
-    it('is forbidden without an adoption request between them', async () => {
+    it('lets an adopter report an owner they have no adoption request with', async () => {
       const { ownerId } = await createOwnerWithPet();
       const strangerId = await createUser('adopter', 'stranger@test.com');
 
-      await expect(
-        fileReport.execute(
-          { target: { type: 'user', id: ownerId }, reason: 'other' },
-          strangerId,
-        ),
-      ).rejects.toThrow(ForbiddenError);
+      await fileReport.execute(
+        { target: { type: 'user', id: ownerId }, reason: 'other' },
+        strangerId,
+      );
+
+      expect(
+        await reportRepository.exists(strangerId, {
+          type: 'user',
+          id: ownerId,
+        }),
+      ).toBe(true);
     });
 
     it('is forbidden for a user reporting themselves', async () => {
