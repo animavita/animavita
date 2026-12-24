@@ -5,8 +5,10 @@ import {
   TestMongoDataServicesModule,
 } from '../../../../../../test/utils/in-memory-mongo';
 import { user1Mock, user2Mock } from '../../../../../../test/mocks/adoptions';
-import { UserService } from '../../../../../user/user.service';
 import PostPetForAdoption from '../post-pet-for-adoption/post-pet-for-adoption';
+import SignUp from '../../common/sign-up/sign-up';
+import { PASSWORD_HASHER } from '../../../../domain/services/hasher.service';
+import { Argon2Hasher } from '../../../../../auth/argon2-password-hasher';
 import RemovePostedPet from './remove-posted-pet';
 import { adoptionFactory as petFactory } from '../../../../../../test/factories/adoption';
 import CompleteSignUp from '../../common/complete-sign-up/complete-sign-up';
@@ -18,10 +20,10 @@ describe('RemovePostedPet', () => {
   let postPetForAdoption: PostPetForAdoption;
   let removePostedPet: RemovePostedPet;
   let completeSignUp: CompleteSignUp;
-  let userService: UserService;
+  let signUp: SignUp;
 
   const createOwner = async (user: UserType) => {
-    const created = await userService.create(user);
+    const created = await signUp.execute({ ...user, acceptedTerms: true });
     await completeSignUp.execute(created.id, {
       role: 'owner',
     });
@@ -32,15 +34,16 @@ describe('RemovePostedPet', () => {
     const fixture: TestingModule = await Test.createTestingModule({
       imports: [TestMongoDataServicesModule],
       providers: [
-        UserService,
+        SignUp,
         PostPetForAdoption,
         RemovePostedPet,
         CompleteSignUp,
+        { provide: PASSWORD_HASHER, useClass: Argon2Hasher },
       ],
     }).compile();
 
     app = fixture.createNestApplication();
-    userService = fixture.get<UserService>(UserService);
+    signUp = fixture.get<SignUp>(SignUp);
     postPetForAdoption = fixture.get<PostPetForAdoption>(PostPetForAdoption);
     removePostedPet = fixture.get<RemovePostedPet>(RemovePostedPet);
     completeSignUp = fixture.get<CompleteSignUp>(CompleteSignUp);
@@ -81,7 +84,10 @@ describe('RemovePostedPet', () => {
     });
 
     it('throws a unauthorized error', async () => {
-      const owner2 = await userService.create(user2Mock);
+      const owner2 = await signUp.execute({
+        ...user2Mock,
+        acceptedTerms: true,
+      });
 
       await expect(
         removePostedPet.execute({ id: petId }, owner2.id),
@@ -91,7 +97,10 @@ describe('RemovePostedPet', () => {
 
   describe('when the pet has not been posted', () => {
     it('throws a not found error', async () => {
-      const owner1 = await userService.create(user1Mock);
+      const owner1 = await signUp.execute({
+        ...user1Mock,
+        acceptedTerms: true,
+      });
 
       await expect(
         removePostedPet.execute({ id: '678cf57a89333cd9e22567db' }, owner1.id),

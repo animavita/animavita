@@ -6,7 +6,7 @@ import { UserRole } from '../role/role';
 import { HasherService } from '../services/hasher.service';
 
 interface BaseAttributes {
-  id: string;
+  id?: string;
   name: string;
   password: string;
   phoneNumber?: UserPhoneNumber;
@@ -99,6 +99,11 @@ export class User {
 
   verifyPassword(plainPassword: string, hasher: HasherService) {
     return hasher.compare(plainPassword, this._hashedPassword);
+  }
+
+  /** The stored hash, for the repository that persists the user. */
+  get passwordHash() {
+    return this._hashedPassword;
   }
 
   anonymize() {

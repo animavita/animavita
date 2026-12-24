@@ -5,7 +5,6 @@ import {
   TestMongoDataServicesModule,
 } from '../../../../../../test/utils/in-memory-mongo';
 import { user1Mock } from '../../../../../../test/mocks/adoptions';
-import { UserService } from '../../../../../user/user.service';
 import SignIn, { Output } from './sign-in';
 import { PASSWORD_HASHER } from '../../../../../core/domain/services/hasher.service';
 import { Argon2Hasher } from '../../../../../auth/argon2-password-hasher';
@@ -15,12 +14,13 @@ import { ConfigModule } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
 import { AccessTokenStrategy } from '../../../../../auth/strategies/accessToken.strategy';
 import { RefreshTokenStrategy } from '../../../../../auth/strategies/refreshToken.strategy';
-import { AuthService } from '../../../../../auth/auth.service';
+import SignUp from '../sign-up/sign-up';
 
 // integration tests
 describe('SignIn', () => {
   let app: INestApplication;
   let signIn: SignIn;
+  let signUpUsecase: SignUp;
   const email = user1Mock.email;
   const password = user1Mock.password;
 
@@ -32,8 +32,7 @@ describe('SignIn', () => {
         ConfigModule.forRoot({ isGlobal: true }),
       ],
       providers: [
-        UserService,
-        AuthService,
+        SignUp,
         AccessTokenStrategy,
         RefreshTokenStrategy,
         {
@@ -49,12 +48,12 @@ describe('SignIn', () => {
     }).compile();
 
     app = fixture.createNestApplication();
-    const authService = fixture.get<AuthService>(AuthService);
+    signUpUsecase = fixture.get<SignUp>(SignUp);
     signIn = fixture.get<SignIn>(SignIn);
 
     await app.init();
 
-    await authService.signUp({ ...user1Mock, acceptedTerms: true });
+    await signUpUsecase.execute({ ...user1Mock, acceptedTerms: true });
   });
 
   describe('when user provides valid credentials', () => {

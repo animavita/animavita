@@ -62,8 +62,12 @@ export class MongoUserRepository implements UserRepository {
     return this._mapToUser(document);
   }
 
-  async store(user: User): Promise<void> {
+  async store(user: User): Promise<{ id: string }> {
     try {
+      if (!user.id) {
+        return await this._create(user);
+      }
+
       const optionalData: AnyKeys<UserDocument> = {};
 
       if (user.location) {
@@ -91,7 +95,7 @@ export class MongoUserRepository implements UserRepository {
             },
           },
         );
-        return;
+        return { id: user.id };
       }
 
       await this.userModel.findOneAndUpdate(
@@ -104,8 +108,31 @@ export class MongoUserRepository implements UserRepository {
         },
         { new: true },
       );
+
+      return { id: user.id };
     } catch (error) {
       throw new DatabaseError('Failed to store user');
     }
+  }
+
+  private async _create(user: User): Promise<{ id: string }> {
+    const document = await this.userModel.create({
+      name: user.name,
+      email: user.email,
+      password: user.passwordHash,
+      phoneNumber: user.phoneNumber ? user.phoneNumber.getValue() : undefined,
+      photoUri: user.photoUri,
+      role: user.role ? user.role.getValue() : undefined,
+      location: user.location
+        ? {
+            type: 'Point',
+            coordinates: [user.location.longitude, user.location.latitude],
+          }
+        : undefined,
+      termsAcceptedAt: user.termsAcceptedAt,
+      termsVersion: user.termsVersion,
+    });
+
+    return { id: document.id };
   }
 }

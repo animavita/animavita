@@ -9,9 +9,10 @@ import {
 } from '../utils/in-memory-mongo';
 import { createUserMock, signUpMock } from '../mocks/user';
 import { AuthModule } from '../../src/modules/auth.module';
-import { AuthService } from '../../src/auth/auth.service';
 import { UserModule } from '../../src/modules/user.module';
 import SignIn from '../../src/core/application/usecases/common/sign-in/sign-in';
+import SignUp from '../../src/core/application/usecases/common/sign-up/sign-up';
+import { ErrorMapperInterceptor } from '../../src/infra/interceptors/error-mapper.interceptor';
 import UserSessionRepository, {
   USER_SESSION_REPOSITORY,
 } from '../../src/core/application/repositories/user-session.repository';
@@ -32,7 +33,8 @@ const setup = async () => {
     .compile();
 
   const app = moduleFixture.createNestApplication();
-  const service = moduleFixture.get<AuthService>(AuthService);
+  app.useGlobalInterceptors(new ErrorMapperInterceptor());
+  const signUp = moduleFixture.get<SignUp>(SignUp);
   const signInUsecase = moduleFixture.get<SignIn>(SignIn);
   const sessionRepository = moduleFixture.get<UserSessionRepository>(
     USER_SESSION_REPOSITORY,
@@ -42,7 +44,7 @@ const setup = async () => {
 
   return {
     app,
-    service,
+    signUp,
     signInUsecase,
     sessionRepository,
   };
@@ -110,9 +112,9 @@ describe('Authentication (e2e)', () => {
 
   describe('/GET auth/logout', () => {
     it('returns a successful message', async () => {
-      const { app, service, signInUsecase } = await setup();
+      const { app, signUp, signInUsecase } = await setup();
 
-      const { accessToken } = await service.signUp(signUpMock).then(() =>
+      const { accessToken } = await signUp.execute(signUpMock).then(() =>
         signInUsecase.execute({
           email: createUserMock.email,
           password: createUserMock.password,
@@ -128,10 +130,10 @@ describe('Authentication (e2e)', () => {
     });
 
     it('deletes session and rejects the access and refresh tokens after logout', async () => {
-      const { app, service, signInUsecase } = await setup();
+      const { app, signUp, signInUsecase } = await setup();
 
-      const { accessToken, refreshToken, sessionId } = await service
-        .signUp(signUpMock)
+      const { accessToken, refreshToken, sessionId } = await signUp
+        .execute(signUpMock)
         .then(() =>
           signInUsecase.execute({
             email: createUserMock.email,
@@ -165,10 +167,10 @@ describe('Authentication (e2e)', () => {
     });
 
     it('returns new tokens and rotates refresh token', async () => {
-      const { app, service, signInUsecase } = await setup();
+      const { app, signUp, signInUsecase } = await setup();
 
-      const { accessToken, refreshToken, sessionId } = await service
-        .signUp(signUpMock)
+      const { accessToken, refreshToken, sessionId } = await signUp
+        .execute(signUpMock)
         .then(() =>
           signInUsecase.execute({
             email: createUserMock.email,
@@ -201,9 +203,9 @@ describe('Authentication (e2e)', () => {
     });
 
     it('fails without session-id header', async () => {
-      const { app, service, signInUsecase } = await setup();
+      const { app, signUp, signInUsecase } = await setup();
 
-      const { refreshToken } = await service.signUp(signUpMock).then(() =>
+      const { refreshToken } = await signUp.execute(signUpMock).then(() =>
         signInUsecase.execute({
           email: createUserMock.email,
           password: createUserMock.password,
@@ -219,9 +221,9 @@ describe('Authentication (e2e)', () => {
     });
 
     it('fails with invalid session-id', async () => {
-      const { app, service, signInUsecase } = await setup();
+      const { app, signUp, signInUsecase } = await setup();
 
-      const { refreshToken } = await service.signUp(signUpMock).then(() =>
+      const { refreshToken } = await signUp.execute(signUpMock).then(() =>
         signInUsecase.execute({
           email: createUserMock.email,
           password: createUserMock.password,
@@ -238,10 +240,10 @@ describe('Authentication (e2e)', () => {
     });
 
     it('fails with expired/deleted session', async () => {
-      const { app, service, signInUsecase, sessionRepository } = await setup();
+      const { app, signUp, signInUsecase, sessionRepository } = await setup();
 
-      const { refreshToken, sessionId } = await service
-        .signUp(signUpMock)
+      const { refreshToken, sessionId } = await signUp
+        .execute(signUpMock)
         .then(() =>
           signInUsecase.execute({
             email: createUserMock.email,
@@ -261,10 +263,10 @@ describe('Authentication (e2e)', () => {
     });
 
     it('invalidates session when token reuse is detected', async () => {
-      const { app, service, signInUsecase } = await setup();
+      const { app, signUp, signInUsecase } = await setup();
 
-      const { refreshToken, sessionId } = await service
-        .signUp(signUpMock)
+      const { refreshToken, sessionId } = await signUp
+        .execute(signUpMock)
         .then(() =>
           signInUsecase.execute({
             email: createUserMock.email,

@@ -1,4 +1,4 @@
-import { NotFoundException, ConflictException } from '@nestjs/common';
+import { NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 
 import { userMock } from '../../test/mocks/user';
@@ -6,7 +6,6 @@ import { UserService } from './user.service';
 import { UserRepository } from './repositories/user-repository.interface';
 
 const repositoryMock = {
-  create: jest.fn(),
   findById: jest.fn(),
   findByEmail: jest.fn(),
   update: jest.fn(),
@@ -42,23 +41,6 @@ describe('UserService', () => {
     it('should be defined', async () => {
       const { repository } = await setup();
       expect(repository).toBeDefined();
-    });
-  });
-
-  describe('create', () => {
-    it('should create a new user', async () => {
-      const { service, repository } = await setup();
-      jest.spyOn(repository, 'findByEmail').mockResolvedValueOnce(null);
-      jest.spyOn(repository, 'create').mockResolvedValueOnce(userMock);
-      await expect(service.create(userMock)).resolves.toEqual(userMock);
-    });
-
-    it('should throw if email is already taken', async () => {
-      const { service, repository } = await setup();
-      jest.spyOn(repository, 'findByEmail').mockResolvedValueOnce(userMock);
-      await expect(service.create(userMock)).rejects.toThrowError(
-        ConflictException,
-      );
     });
   });
 
