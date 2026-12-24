@@ -65,7 +65,7 @@ If it is stuck and you do not need the local data, reset it: `docker-compose dow
 For development, it's useful to have some initial data to work with. We provide a seed script that creates:
 - An owner account (`owner@email.com` / `Password123`)
 - An adopter account (`adopter@email.com` / `Password123`)
-- 5 pets associated with the owner
+- 6 pets associated with the owner
 
 To seed the database:
 

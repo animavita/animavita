@@ -4,6 +4,7 @@ import { ConfigModule } from '@nestjs/config';
 import request = require('supertest');
 import { getModelToken } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
+import { UserType } from '@animavita/types';
 
 import {
   TestMongoDataServicesModule,
@@ -23,6 +24,10 @@ import {
   AdoptionRequestDocument,
   MongoAdoptionRequest,
 } from '../../src/infra/mongo/schemas/adoption-request.schema';
+import {
+  MongoPet,
+  PetDocument,
+} from '../../src/infra/mongo/schemas/pet.schema';
 import { STORAGE_PROVIDER } from '../../src/core/application/services/storage-provider.service';
 import { createFakeStorage } from '../utils/fake-storage';
 
@@ -51,6 +56,9 @@ const setup = async () => {
   const adoptionRequestModel = moduleFixture.get<
     Model<AdoptionRequestDocument>
   >(getModelToken(MongoAdoptionRequest.name));
+  const petModel = moduleFixture.get<Model<PetDocument>>(
+    getModelToken(MongoPet.name),
+  );
 
   await app.init();
 
@@ -61,6 +69,7 @@ const setup = async () => {
     completeSignUp,
     postPetForAdoption,
     adoptionRequestModel,
+    petModel,
   };
 };
 
@@ -69,9 +78,9 @@ const createOwnerWithPet = async (
   signInUsecase: SignIn,
   completeSignUp: CompleteSignUp,
   postPetForAdoption: PostPetForAdoption,
-  phoneNumber?: string,
+  ownerParams: Partial<UserType> = {},
 ) => {
-  const ownerData = userFactory.build({ phoneNumber });
+  const ownerData = userFactory.build(ownerParams);
 
   const { id: ownerId } = await authService.signUp({
     ...ownerData,
@@ -94,9 +103,9 @@ const createAdopter = async (
   authService: AuthService,
   signInUsecase: SignIn,
   completeSignUp: CompleteSignUp,
-  phoneNumber?: string,
+  adopterParams: Partial<UserType> = {},
 ) => {
-  const adopterData = userFactory.build({ phoneNumber });
+  const adopterData = userFactory.build(adopterParams);
 
   const { id: adopterId } = await authService.signUp({
     ...adopterData,
@@ -644,13 +653,13 @@ describe('GET /api/v1/adoption-requests/my (e2e)', () => {
         ctx.signInUsecase,
         ctx.completeSignUp,
         ctx.postPetForAdoption,
-        OWNER_PHONE,
+        { phoneNumber: OWNER_PHONE },
       );
       const { adopterToken } = await createAdopter(
         ctx.authService,
         ctx.signInUsecase,
         ctx.completeSignUp,
-        ADOPTER_PHONE,
+        { phoneNumber: ADOPTER_PHONE },
       );
       const requestId = await placeRequest(ctx.app, petId, adopterToken);
 
@@ -932,6 +941,66 @@ describe('PATCH /api/v1/adoption-requests/:id/deny (e2e)', () => {
     await request(app.getHttpServer())
       .patch(`/api/v1/adoption-requests/${requestId}/deny`)
       .expect(401);
+
+    await app.close();
+  });
+
+  afterEach(async () => {
+    await closeInMongodConnection();
+  });
+});
+
+describe('Pet status (e2e)', () => {
+  const location = { latitude: 40.75783, longitude: -73.98911 };
+
+  it('shows only available pets in the nearby feed, and all of them to their owner', async () => {
+    const {
+      app,
+      authService,
+      signInUsecase,
+      completeSignUp,
+      postPetForAdoption,
+      petModel,
+    } = await setup();
+
+    const {
+      ownerId,
+      ownerToken,
+      petId: availablePetId,
+    } = await createOwnerWithPet(
+      authService,
+      signInUsecase,
+      completeSignUp,
+      postPetForAdoption,
+      { location },
+    );
+    const { id: adoptedPetId } = await postPetForAdoption.execute(
+      adoptionFactory.build(),
+      ownerId,
+    );
+    await petModel.updateOne({ _id: adoptedPetId }, { status: 'adopted' });
+    const { adopterToken } = await createAdopter(
+      authService,
+      signInUsecase,
+      completeSignUp,
+      { location },
+    );
+
+    const { body: nearby } = await request(app.getHttpServer())
+      .get('/api/v1/pets/nearMe?radius=2')
+      .auth(adopterToken, { type: 'bearer' })
+      .expect(200);
+
+    expect(nearby.map(({ id }) => id)).toEqual([availablePetId]);
+
+    const { body: mine } = await request(app.getHttpServer())
+      .get('/api/v1/pets/my')
+      .auth(ownerToken, { type: 'bearer' })
+      .expect(200);
+
+    expect(mine.map(({ id, status }) => `${id}:${status}`).sort()).toEqual(
+      [`${availablePetId}:available`, `${adoptedPetId}:adopted`].sort(),
+    );
 
     await app.close();
   });

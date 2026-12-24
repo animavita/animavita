@@ -1,16 +1,16 @@
 import { EntityError } from '../../errors/entity.error';
 
-export type PetStatusType = 'available' | 'adopted';
+const allowedValues = ['available', 'adopted'] as const;
+
+export type PetStatusType = typeof allowedValues[number];
 
 export default class PetStatus {
   private value: PetStatusType;
 
-  private allowedValues = ['available', 'adopted'];
-
   constructor(value: string) {
-    if (!this.allowedValues.includes(value)) {
+    if (!allowedValues.includes(value as PetStatusType)) {
       throw new EntityError(
-        `Invalid status. Allowed values are ${this.allowedValues.join(',')}`,
+        `Invalid status. Allowed values are ${allowedValues.join(',')}`,
       );
     }
 

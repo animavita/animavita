@@ -105,7 +105,6 @@ function createPetData(ownerId: string, photoUrls: Record<string, string>) {
       location: ownerLocation,
     },
     {
-      // Already adopted: listed for the owner, absent from the adopter's feed.
       name: 'Shadow',
       breed: 'Labrador Retriever',
       gender: 'male' as const,

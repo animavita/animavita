@@ -5,12 +5,16 @@ import {
   TestMongoDataServicesModule,
 } from '../../../../../../test/utils/in-memory-mongo';
 import { user1Mock } from '../../../../../../test/mocks/adoptions';
+import { adoptionFactory as petFactory } from '../../../../../../test/factories/adoption';
 import { UserService } from '../../../../../user/user.service';
 import PostPetForAdoption, {
   PostPetForAdoptionInput,
 } from './post-pet-for-adoption';
 import GetPet from '../get-pet/get-pet';
 import CompleteSignUp from '../../common/complete-sign-up/complete-sign-up';
+import PetRepository, {
+  PET_REPOSITORY,
+} from '../../../repositories/pet.repository';
 
 // integration tests
 describe('PostPetForAdoption', () => {
@@ -19,6 +23,7 @@ describe('PostPetForAdoption', () => {
   let getPet: GetPet;
   let completeSignUp: CompleteSignUp;
   let userService: UserService;
+  let petRepository: PetRepository;
   let user: { id: string; email: string };
 
   beforeEach(async () => {
@@ -32,6 +37,7 @@ describe('PostPetForAdoption', () => {
     postPetForAdoption = fixture.get<PostPetForAdoption>(PostPetForAdoption);
     getPet = fixture.get<GetPet>(GetPet);
     completeSignUp = fixture.get<CompleteSignUp>(CompleteSignUp);
+    petRepository = fixture.get<PetRepository>(PET_REPOSITORY);
 
     await app.init();
 
@@ -90,6 +96,16 @@ describe('PostPetForAdoption', () => {
       expect(pet.gender).toBe(input.gender);
       expect(pet.size).toBe(input.size);
       expect(pet.observations).toBe(input.observations);
+    });
+
+    it('posts the pet as available whatever status is sent', async () => {
+      const input = { ...petFactory.build(), status: 'adopted' };
+
+      const { id } = await postPetForAdoption.execute(input, user.id);
+
+      const pet = await petRepository.getById(id);
+
+      expect(pet.status).toBe('available');
     });
   });
 

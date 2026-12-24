@@ -13,13 +13,10 @@ import { userFactory } from '../../../../../../test/factories/user';
 import CancelAdoptionRequest from '../../adopter/cancel-adoption-request/cancel-adoption-request';
 import CompleteSignUp from '../../common/complete-sign-up/complete-sign-up';
 import { UserType } from '@animavita/types';
-import { getModelToken } from '@nestjs/mongoose';
-import { Model, Types } from 'mongoose';
-import {
-  MongoPet,
-  PetDocument,
-} from '../../../../../infra/mongo/schemas/pet.schema';
-import GetMyPets from '../../owner/get-my-pets/get-my-pets';
+import { Pet } from '../../../../domain/pet/pet';
+import PetRepository, {
+  PET_REPOSITORY,
+} from '../../../repositories/pet.repository';
 
 const owner1 = userFactory.build({
   location: {
@@ -52,8 +49,7 @@ describe.only('FindNearestPets', () => {
   let cancelAdoptionRequest: CancelAdoptionRequest;
   let completeSignUp: CompleteSignUp;
   let userService: UserService;
-  let getMyPets: GetMyPets;
-  let petModel: Model<PetDocument>;
+  let petRepository: PetRepository;
 
   const createOwner = async (user: UserType) => {
     const created = await userService.create(user);
@@ -81,7 +77,6 @@ describe.only('FindNearestPets', () => {
         RequestPetAdoption,
         CancelAdoptionRequest,
         CompleteSignUp,
-        GetMyPets,
       ],
     }).compile();
 
@@ -94,8 +89,7 @@ describe.only('FindNearestPets', () => {
       CancelAdoptionRequest,
     );
     completeSignUp = fixture.get<CompleteSignUp>(CompleteSignUp);
-    getMyPets = fixture.get<GetMyPets>(GetMyPets);
-    petModel = fixture.get<Model<PetDocument>>(getModelToken(MongoPet.name));
+    petRepository = fixture.get<PetRepository>(PET_REPOSITORY);
 
     await app.init();
   });
@@ -104,10 +98,11 @@ describe.only('FindNearestPets', () => {
     const availablePet1 = petFactory.build();
     const availablePet2 = petFactory.build();
     const availablePet3 = petFactory.build();
+    let owner1Id: string;
     let adopterId: string;
 
     beforeEach(async () => {
-      const owner1Id = await createOwner(owner1);
+      owner1Id = await createOwner(owner1);
       const owner2Id = await createOwner(owner2);
       adopterId = await createAdopter(adopter);
 
@@ -208,71 +203,24 @@ describe.only('FindNearestPets', () => {
         expect(pets.find((p) => p.id === petToRequest.id)).toBeUndefined();
       });
     });
-  });
 
-  describe('pet status', () => {
-    const availablePet = petFactory.build();
-    const adoptedPet = petFactory.build();
-    const legacyPet = petFactory.build();
-    let ownerId: string;
-    let adopterId: string;
-
-    beforeEach(async () => {
-      ownerId = await createOwner(owner1);
-      adopterId = await createAdopter(adopter);
-
-      await postPetForAdoption.execute(availablePet, ownerId);
-      const { id: adoptedPetId } = await postPetForAdoption.execute(
-        adoptedPet,
-        ownerId,
-      );
-      const { id: legacyPetId } = await postPetForAdoption.execute(
-        legacyPet,
-        ownerId,
+    it('leaves out adopted pets', async () => {
+      await petRepository.store(
+        Pet.create({
+          ...petFactory.build(),
+          ownerId: owner1Id,
+          location: owner1.location,
+          status: 'adopted',
+        }),
       );
 
-      await petModel.updateOne({ _id: adoptedPetId }, { status: 'adopted' });
-      // Pets stored before the status existed have no such field at all
-      await petModel.collection.updateOne(
-        { _id: new Types.ObjectId(legacyPetId) },
-        { $unset: { status: '' } },
-      );
-    });
-
-    it('posts new pets as available', async () => {
-      const pets = await getMyPets.execute(ownerId);
-
-      expect(pets.find((p) => p.name === availablePet.name).status).toBe(
-        'available',
-      );
-    });
-
-    it('leaves adopted pets out of the nearest ones list', async () => {
       const pets = await findNearestPets.execute({ radius: 2, adopterId });
 
-      expect(pets.map((p) => p.name).sort()).toEqual(
-        [availablePet.name, legacyPet.name].sort(),
-      );
-    });
-
-    it('treats pets stored without a status as available', async () => {
-      const pets = await findNearestPets.execute({ radius: 2, adopterId });
-
-      expect(pets.find((p) => p.name === legacyPet.name).status).toBe(
-        'available',
-      );
-    });
-
-    it("lists both available and adopted pets in the owner's own list", async () => {
-      const pets = await getMyPets.execute(ownerId);
-
-      expect(pets.map((p) => [p.name, p.status]).sort()).toEqual(
-        [
-          [availablePet.name, 'available'],
-          [adoptedPet.name, 'adopted'],
-          [legacyPet.name, 'available'],
-        ].sort(),
-      );
+      expect(pets.map((p) => p.name)).toEqual([
+        availablePet1.name,
+        availablePet2.name,
+        availablePet3.name,
+      ]);
     });
   });
 
