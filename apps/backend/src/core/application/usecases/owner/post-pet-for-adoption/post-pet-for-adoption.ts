@@ -45,6 +45,7 @@ export default class PostPetForAdoption {
       ...input,
       ownerId: owner.id,
       location: owner.location,
+      status: 'available',
     };
 
     const pet = Pet.create(petAttributes);

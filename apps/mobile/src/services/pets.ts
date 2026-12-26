@@ -1,4 +1,4 @@
-import { AdoptionType } from '@animavita/types';
+import { AdoptionType, PetStatusType } from '@animavita/types';
 
 import client from './http-client';
 
@@ -25,7 +25,7 @@ export type PetNearMeResponse = {
 };
 
 export const getMyPets = () => {
-  return client.get<(AdoptionType & { id: string })[]>('/pets/my');
+  return client.get<(AdoptionType & { id: string; status: PetStatusType })[]>('/pets/my');
 };
 
 export const getPetsNearMe = (radius: number = 20) => {

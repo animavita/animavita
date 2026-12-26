@@ -4,6 +4,7 @@ export type AnimalGendersType = "male" | "female";
 export type AnimalType = "dog" | "cat" | "other";
 export type AnimalSizesType = "small" | "medium" | "big";
 export type AnimalMaturitiesType = "puppy" | "young" | "adult" | "senior";
+export type PetStatusType = "available" | "adopted";
 
 export type AdoptionType = {
   name: string;
