@@ -186,6 +186,35 @@ It needs these settings (GitHub → Settings → Secrets and variables → Actio
 | `staging` environment secret | `CLOUDFLARE_API_TOKEN` (with Cloudflare Pages edit access) |
 | `staging` environment variable | `CLOUDFLARE_PAGES_PROJECT` (the Pages project name) |
 
+### Why we have contribution rules
+
+Animavita is mainly a place to learn, try ideas on a real project and have fun. Bots make that boring, and these rules keep it a project for people.
+
+### Getting assigned to an issue
+
+**We only review pull requests from the person assigned to the issue.** Before writing code:
+
+1. Comment on the issue with 2–3 sentences on how you plan to solve it.
+2. Wait for a maintainer to assign it to you.
+
+- You can have **one assigned issue at a time**.
+- If there is no pull request or update from you within **14 days**, we may give the issue to someone else.
+- Typo and documentation fixes don't need an issue or assignment. Maintainers and Dependabot are exempt too.
+
+We may close pull requests that don't follow these rules.
+
+### Using AI
+
+You're welcome to use AI tools to write code. You are still the author of the pull request, so:
+
+- **Understand the issue first.** Read the issue and its comments, and the business rules in the [README](README.md), before writing any code. If something is unclear, ask on the issue.
+- **Understand your change.** You should be able to explain what every part of it does and why, without asking the AI.
+- **Test it yourself.** Run the app or the endpoint and check that it works. Passing tests are not enough.
+- **Write your own replies.** Answer review comments and questions yourself. Don't paste AI answers or let a bot reply for you. Imperfect English is fine.
+- **No unattended bots.** Don't open pull requests with a tool that picks up issues and submits code without you reviewing it.
+
+We may close pull requests that don't follow these rules.
+
 ### Sending a pull request
 
 #### **PR description**
