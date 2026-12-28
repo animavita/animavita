@@ -27,15 +27,16 @@ export default class FindNearestPets {
 
     if (!adopter.location) return [];
 
-    const requestedPetIds = await this.adoptionRequestDao.getRequestedPetIds(
+    const excludePetIds = await this.adoptionRequestDao.getRequestedPetIds(
       input.adopterId,
+      { includeReportedPets: true },
     );
 
     const pets = await this.petDAO.findNearest({
       radius: input.radius,
       adopterId: adopter.id,
       coordinates: adopter.location,
-      excludePetIds: requestedPetIds,
+      excludePetIds,
     });
 
     return pets;
