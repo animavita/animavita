@@ -67,15 +67,20 @@ export default class FileReport {
         ? await this.findReportablePet(reporter, report.target.id)
         : await this.findReportableUser(reporter, report.target.id);
 
-    if (await this.reportRepository.exists(reporterId, report.target)) {
+    if (
+      await this.reportRepository.getByReporterAndTarget(
+        reporterId,
+        report.target,
+      )
+    ) {
       throw new ConflictError('You have already reported this');
     }
 
-    const { id } = await this.reportRepository.store(report);
+    const stored = await this.reportRepository.store(report);
 
-    await this.notifyModeration(id, report, reporter, target);
+    await this.notifyModeration(stored, reporter, target);
 
-    return { id };
+    return { id: stored.id };
   }
 
   private async findReportablePet(
@@ -128,7 +133,6 @@ export default class FileReport {
   }
 
   private async notifyModeration(
-    reportId: string,
     report: Report,
     reporter: User,
     target: DescribedTarget,
@@ -140,7 +144,7 @@ export default class FileReport {
         to: MODERATION_INBOX,
         subject: `[Report] ${report.reason} — ${kind} ${target.name}`,
         text: [
-          `Report: ${reportId}`,
+          `Report: ${report.id}`,
           `Date: ${report.createdAt.toISOString()}`,
           `Reason: ${report.reason}`,
           `Comment: ${report.comment ?? '-'}`,
@@ -151,7 +155,7 @@ export default class FileReport {
       });
     } catch (error) {
       this.logger.error(
-        `Report ${reportId} was saved but the moderation email failed`,
+        `Report ${report.id} was saved but the moderation email failed`,
         error instanceof Error ? error.stack : String(error),
       );
     }

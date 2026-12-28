@@ -8,6 +8,7 @@ import { userFactory } from '../../../../../../test/factories/user';
 import { adoptionFactory } from '../../../../../../test/factories/adoption';
 import { UserService } from '../../../../../user/user.service';
 import FileReport, { MODERATION_INBOX } from './file-report';
+import { ReportTarget } from '../../../../domain/report/report';
 import CompleteSignUp from '../complete-sign-up/complete-sign-up';
 import PostPetForAdoption from '../../owner/post-pet-for-adoption/post-pet-for-adoption';
 import RequestPetAdoption from '../../adopter/request-pet-adoption/request-pet-adoption';
@@ -17,7 +18,10 @@ import UserRepository, {
 import ReportRepository, {
   REPORT_REPOSITORY,
 } from '../../../repositories/report.repository';
-import { REPORT_DAO, ReportDao } from '../../../dao/report.dao';
+import {
+  ADOPTION_REQUEST_DAO,
+  AdoptionRequestDao,
+} from '../../../dao/adoption-request.dao';
 import { EMAIL_SERVICE, EmailService } from '../../../services/email.service';
 import {
   ConflictError,
@@ -35,8 +39,16 @@ describe('FileReport', () => {
   let requestPetAdoption: RequestPetAdoption;
   let userRepository: UserRepository;
   let reportRepository: ReportRepository;
-  let reportDao: ReportDao;
+  let adoptionRequestDao: AdoptionRequestDao;
   let emailService: jest.Mocked<EmailService>;
+
+  const reportedPetIds = (adopterId: string) =>
+    adoptionRequestDao.getRequestedPetIds(adopterId, {
+      includeReportedPets: true,
+    });
+
+  const isReported = async (reporterId: string, target: ReportTarget) =>
+    !!(await reportRepository.getByReporterAndTarget(reporterId, target));
 
   beforeEach(async () => {
     emailService = { send: jest.fn().mockResolvedValue(undefined) };
@@ -61,7 +73,7 @@ describe('FileReport', () => {
     requestPetAdoption = fixture.get(RequestPetAdoption);
     userRepository = fixture.get(USER_REPOSITORY);
     reportRepository = fixture.get(REPORT_REPOSITORY);
-    reportDao = fixture.get(REPORT_DAO);
+    adoptionRequestDao = fixture.get(ADOPTION_REQUEST_DAO);
 
     await app.init();
   });
@@ -109,9 +121,9 @@ describe('FileReport', () => {
         adopterId,
       );
 
-      expect(
-        await reportRepository.exists(adopterId, { type: 'pet', id: petId }),
-      ).toBe(true);
+      expect(await isReported(adopterId, { type: 'pet', id: petId })).toBe(
+        true,
+      );
       expect(emailService.send).toHaveBeenCalledTimes(1);
       expect(sentEmail().to).toBe(MODERATION_INBOX);
       expect(sentEmail().subject).toBe(
@@ -136,7 +148,7 @@ describe('FileReport', () => {
         adopterId,
       );
 
-      expect(await reportDao.getReportedPetIds(adopterId)).toEqual([petId]);
+      expect(await reportedPetIds(adopterId)).toEqual([petId]);
     });
 
     it('is forbidden for an owner', async () => {
@@ -192,9 +204,9 @@ describe('FileReport', () => {
         adopterId,
       );
 
-      expect(
-        await reportRepository.exists(adopterId, { type: 'user', id: ownerId }),
-      ).toBe(true);
+      expect(await isReported(adopterId, { type: 'user', id: ownerId })).toBe(
+        true,
+      );
     });
 
     it('lets an adopter report an owner they have no adoption request with', async () => {
@@ -207,7 +219,7 @@ describe('FileReport', () => {
       );
 
       expect(
-        await reportRepository.exists(strangerId, {
+        await isReported(strangerId, {
           type: 'user',
           id: ownerId,
         }),
@@ -252,7 +264,7 @@ describe('FileReport', () => {
     await expect(fileReport.execute(report, adopterId)).rejects.toThrow(
       ConflictError,
     );
-    expect(await reportDao.getReportedPetIds(adopterId)).toEqual([petId]);
+    expect(await reportedPetIds(adopterId)).toEqual([petId]);
     expect(emailService.send).toHaveBeenCalledTimes(1);
   });
 
@@ -267,9 +279,7 @@ describe('FileReport', () => {
     );
 
     expect(id).toEqual(expect.any(String));
-    expect(
-      await reportRepository.exists(adopterId, { type: 'pet', id: petId }),
-    ).toBe(true);
+    expect(await isReported(adopterId, { type: 'pet', id: petId })).toBe(true);
   });
 
   it('rejects an unknown reason without storing or emailing', async () => {
@@ -282,7 +292,7 @@ describe('FileReport', () => {
         adopterId,
       ),
     ).rejects.toThrow(EntityError);
-    expect(await reportDao.getReportedPetIds(adopterId)).toEqual([]);
+    expect(await reportedPetIds(adopterId)).toEqual([]);
     expect(emailService.send).not.toHaveBeenCalled();
   });
 
