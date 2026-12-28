@@ -71,7 +71,7 @@ _Avoid_: favourite, save, star, bookmark
 ### Moderation
 
 **Report**
-A user flagging a Pet or another User for the maintainer to review, with a reason (`inappropriate_content`, `selling_or_asking_money`, `fake_or_scam`, `offensive_behaviour`, `other`) and an optional comment. An Adopter reports Pets from Nearest Pets; either side of an Adoption Request reports the other person. One per reporter and target. A reported Pet no longer appears in that Adopter's Nearest Pets. Reports are kept when either side deletes their account. See ADR-0009.
+A user flagging a Pet or another User for the maintainer to review, with a reason (`inappropriate_content`, `selling_or_asking_money`, `fake_or_scam`, `offensive_behaviour`, `other`) and an optional comment. An Adopter reports Pets from Nearest Pets; anyone can report another User. One per reporter and target. A reported Pet no longer appears in that Adopter's Nearest Pets. Reports are kept when either side deletes their account. See ADR-0009.
 _Avoid_: flag, complaint, abuse report
 
 ## Known vocabulary debt

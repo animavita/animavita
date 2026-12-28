@@ -40,8 +40,6 @@ import {
 } from '../../infra/mongo/schemas/report.schema';
 import { REPORT_REPOSITORY } from '../../core/application/repositories/report.repository';
 import { MongoReportRepository } from '../../infra/repositories/mongo-report.repository';
-import { REPORT_DAO } from '../../core/application/dao/report.dao';
-import { MongoReportDAO } from '../../infra/dao/mongo-report.dao';
 
 @Module({
   imports: [
@@ -99,10 +97,6 @@ import { MongoReportDAO } from '../../infra/dao/mongo-report.dao';
       provide: REPORT_REPOSITORY,
       useClass: MongoReportRepository,
     },
-    {
-      provide: REPORT_DAO,
-      useClass: MongoReportDAO,
-    },
   ],
   exports: [
     UserRepository,
@@ -113,7 +107,6 @@ import { MongoReportDAO } from '../../infra/dao/mongo-report.dao';
     ADOPTION_REQUEST_REPOSITORY,
     ADOPTION_REQUEST_DAO,
     REPORT_REPOSITORY,
-    REPORT_DAO,
   ],
 })
 export class MongoDataServicesModule {}

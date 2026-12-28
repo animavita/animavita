@@ -7,6 +7,7 @@ import {
   AdoptionRequestDocument,
 } from '../mongo/schemas/adoption-request.schema';
 import { AdoptionRequestDto } from '../../core/application/dto/adoption-request.dto';
+import { REPORTS_COLLECTION } from '../mongo/schemas/report.schema';
 
 @Injectable()
 export class MongoAdoptionRequestDAO implements AdoptionRequestDao {
@@ -188,12 +189,31 @@ export class MongoAdoptionRequestDAO implements AdoptionRequestDao {
     return documents.map((doc) => this.mapToDto(doc));
   }
 
-  async getRequestedPetIds(adopterId: string): Promise<string[]> {
-    const documents = await this.adoptionRequestModel
-      .find({ adopterId })
-      .select('petId')
-      .lean();
+  async getRequestedPetIds(
+    adopterId: string,
+    options?: { includeReportedPets?: boolean },
+  ): Promise<string[]> {
+    const pipeline: PipelineStage[] = [
+      { $match: { adopterId } },
+      { $project: { _id: 0, petId: 1 } },
+    ];
 
-    return documents.map((doc) => doc.petId.toString());
+    if (options?.includeReportedPets) {
+      pipeline.push({
+        $unionWith: {
+          coll: REPORTS_COLLECTION,
+          pipeline: [
+            { $match: { reporterId: adopterId, targetType: 'pet' } },
+            { $project: { _id: 0, petId: '$targetId' } },
+          ],
+        },
+      });
+    }
+
+    const documents = await this.adoptionRequestModel.aggregate<{
+      petId: string;
+    }>(pipeline);
+
+    return [...new Set(documents.map((doc) => doc.petId.toString()))];
   }
 }

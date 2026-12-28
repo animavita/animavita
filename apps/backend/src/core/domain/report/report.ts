@@ -1,26 +1,23 @@
 import { EntityError } from '../errors';
 
-export type ReportReasonType =
-  | 'inappropriate_content'
-  | 'selling_or_asking_money'
-  | 'fake_or_scam'
-  | 'offensive_behaviour'
-  | 'other';
-
-const REPORT_REASONS: ReportReasonType[] = [
+export const REPORT_REASONS = [
   'inappropriate_content',
   'selling_or_asking_money',
   'fake_or_scam',
   'offensive_behaviour',
   'other',
-];
+] as const;
 
-const TARGET_TYPES = ['pet', 'user'] as const;
+export type ReportReasonType = typeof REPORT_REASONS[number];
+
+export const TARGET_TYPES = ['pet', 'user'] as const;
+
+export type ReportTargetType = typeof TARGET_TYPES[number];
 
 export const REPORT_COMMENT_MAX_LENGTH = 500;
 
 export type ReportTarget = {
-  type: typeof TARGET_TYPES[number];
+  type: ReportTargetType;
   id: string;
 };
 

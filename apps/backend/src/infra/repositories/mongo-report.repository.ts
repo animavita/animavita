@@ -8,6 +8,16 @@ import { MongoReport, ReportDocument } from '../mongo/schemas/report.schema';
 
 const DUPLICATE_KEY = 11000;
 
+const toEntity = (document: ReportDocument) =>
+  Report.create({
+    id: document.id,
+    reporterId: document.reporterId.toString(),
+    target: { type: document.targetType, id: document.targetId.toString() },
+    reason: document.reason,
+    comment: document.comment,
+    createdAt: document.get('createdAt'),
+  });
+
 @Injectable()
 export class MongoReportRepository implements ReportRepository {
   constructor(
@@ -15,21 +25,24 @@ export class MongoReportRepository implements ReportRepository {
     private readonly reportModel: Model<ReportDocument>,
   ) {}
 
-  async exists(reporterId: string, target: ReportTarget): Promise<boolean> {
+  async getByReporterAndTarget(
+    reporterId: string,
+    target: ReportTarget,
+  ): Promise<Report | null> {
     if (!isValidObjectId(reporterId) || !isValidObjectId(target.id)) {
-      return false;
+      return null;
     }
 
-    const found = await this.reportModel.exists({
+    const document = await this.reportModel.findOne({
       reporterId,
       targetType: target.type,
       targetId: target.id,
     });
 
-    return !!found;
+    return document ? toEntity(document) : null;
   }
 
-  async store(report: Report): Promise<{ id: string }> {
+  async store(report: Report): Promise<Report> {
     const document = new this.reportModel({
       reporterId: report.reporterId,
       targetType: report.target.type,
@@ -52,6 +65,6 @@ export class MongoReportRepository implements ReportRepository {
       throw error;
     }
 
-    return { id: document.id };
+    return toEntity(document);
   }
 }

@@ -7,7 +7,6 @@ import {
   ADOPTION_REQUEST_DAO,
   AdoptionRequestDao,
 } from '../../../dao/adoption-request.dao';
-import { REPORT_DAO, ReportDao } from '../../../dao/report.dao';
 
 type Input = {
   radius: number;
@@ -21,7 +20,6 @@ export default class FindNearestPets {
     @Inject(USER_REPOSITORY) private readonly userRepository: UserRepository,
     @Inject(ADOPTION_REQUEST_DAO)
     private readonly adoptionRequestDao: AdoptionRequestDao,
-    @Inject(REPORT_DAO) private readonly reportDao: ReportDao,
   ) {}
 
   async execute(input: Input) {
@@ -29,16 +27,16 @@ export default class FindNearestPets {
 
     if (!adopter.location) return [];
 
-    const [requestedPetIds, reportedPetIds] = await Promise.all([
-      this.adoptionRequestDao.getRequestedPetIds(input.adopterId),
-      this.reportDao.getReportedPetIds(input.adopterId),
-    ]);
+    const excludePetIds = await this.adoptionRequestDao.getRequestedPetIds(
+      input.adopterId,
+      { includeReportedPets: true },
+    );
 
     const pets = await this.petDAO.findNearest({
       radius: input.radius,
       adopterId: adopter.id,
       coordinates: adopter.location,
-      excludePetIds: [...requestedPetIds, ...reportedPetIds],
+      excludePetIds,
     });
 
     return pets;

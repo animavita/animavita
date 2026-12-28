@@ -39,8 +39,6 @@ import {
 } from '../../src/infra/mongo/schemas/report.schema';
 import { REPORT_REPOSITORY } from '../../src/core/application/repositories/report.repository';
 import { MongoReportRepository } from '../../src/infra/repositories/mongo-report.repository';
-import { REPORT_DAO } from '../../src/core/application/dao/report.dao';
-import { MongoReportDAO } from '../../src/infra/dao/mongo-report.dao';
 
 let mongod: MongoMemoryReplSet;
 
@@ -103,10 +101,6 @@ export const rootMongooseTestModule = (options: MongooseModuleOptions = {}) =>
       provide: REPORT_REPOSITORY,
       useClass: MongoReportRepository,
     },
-    {
-      provide: REPORT_DAO,
-      useClass: MongoReportDAO,
-    },
   ],
   exports: [
     UserRepository,
@@ -117,7 +111,6 @@ export const rootMongooseTestModule = (options: MongooseModuleOptions = {}) =>
     ADOPTION_REQUEST_REPOSITORY,
     ADOPTION_REQUEST_DAO,
     REPORT_REPOSITORY,
-    REPORT_DAO,
     MongooseModule.forFeature([{ name: MongoPet.name, schema: PetSchema }]),
   ],
 })
