@@ -1,10 +1,10 @@
 import * as Joi from "joi";
 
-import { REPORT_COMMENT_MAX_LENGTH, ReportReason } from "@animavita/types";
+import { REPORT_COMMENT_MAX_LENGTH, REPORT_REASONS } from "@animavita/types";
 
 export const reportValidationSchema = Joi.object({
   reason: Joi.string()
-    .valid(...Object.values(ReportReason))
+    .valid(...REPORT_REASONS)
     .required(),
   comment: Joi.string().trim().max(REPORT_COMMENT_MAX_LENGTH).allow(""),
 });
