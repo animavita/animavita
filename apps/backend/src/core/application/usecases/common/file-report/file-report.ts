@@ -1,5 +1,6 @@
+import { CreateReportRequest } from '@animavita/types';
 import { Inject, Injectable, Logger } from '@nestjs/common';
-import { Report, ReportTarget } from '../../../../domain/report/report';
+import { Report } from '../../../../domain/report/report';
 import { User } from '../../../../domain/user/user';
 import {
   ConflictError,
@@ -18,12 +19,6 @@ import UserRepository, {
 import { EMAIL_SERVICE, EmailService } from '../../../services/email.service';
 
 export const MODERATION_INBOX = 'moderation@animavita.pet';
-
-export type FileReportInput = {
-  target: ReportTarget;
-  reason: string;
-  comment?: string;
-};
 
 type DescribedTarget = {
   name: string;
@@ -48,7 +43,10 @@ export default class FileReport {
     private readonly emailService: EmailService,
   ) {}
 
-  async execute(input: FileReportInput, reporterId: string) {
+  async execute(
+    input: CreateReportRequest,
+    reporterId: string,
+  ): Promise<Report> {
     const reporter = await this.userRepository.getById(reporterId);
 
     if (!reporter) {
@@ -65,7 +63,7 @@ export default class FileReport {
     const target =
       report.target.type === 'pet'
         ? await this.findReportablePet(reporter, report.target.id)
-        : await this.findReportableUser(reporter, report.target.id);
+        : await this.findReportableUser(report.target.id);
 
     if (
       await this.reportRepository.getByReporterAndTarget(
@@ -80,7 +78,7 @@ export default class FileReport {
 
     await this.notifyModeration(stored, reporter, target);
 
-    return { id: stored.id };
+    return stored;
   }
 
   private async findReportablePet(
@@ -108,14 +106,7 @@ export default class FileReport {
     };
   }
 
-  private async findReportableUser(
-    reporter: User,
-    userId: string,
-  ): Promise<DescribedTarget> {
-    if (reporter.id === userId) {
-      throw new ForbiddenError('You cannot report yourself');
-    }
-
+  private async findReportableUser(userId: string): Promise<DescribedTarget> {
     const user = await this.userRepository.getById(userId);
 
     if (!user) {

@@ -1,16 +1,18 @@
-export const ReportReason = {
-  INAPPROPRIATE_CONTENT: "inappropriate_content",
-  SELLING_OR_ASKING_MONEY: "selling_or_asking_money",
-  FAKE_OR_SCAM: "fake_or_scam",
-  OFFENSIVE_BEHAVIOUR: "offensive_behaviour",
-  OTHER: "other",
-} as const;
+export const REPORT_REASONS = [
+  "inappropriate_content",
+  "selling_or_asking_money",
+  "fake_or_scam",
+  "offensive_behaviour",
+  "other",
+] as const;
 
-export type ReportReasonType = (typeof ReportReason)[keyof typeof ReportReason];
+export type ReportReasonType = (typeof REPORT_REASONS)[number];
 
 export const REPORT_COMMENT_MAX_LENGTH = 500;
 
-export type ReportTargetType = "pet" | "user";
+export const REPORT_TARGET_TYPES = ["pet", "user"] as const;
+
+export type ReportTargetType = (typeof REPORT_TARGET_TYPES)[number];
 
 export type CreateReportRequest = {
   target: { type: ReportTargetType; id: string };

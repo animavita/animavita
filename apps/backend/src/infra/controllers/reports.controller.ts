@@ -12,9 +12,11 @@ export class ReportsController {
   @Post()
   @UseGuards(AccessTokenGuard)
   async create(
-    @Body() { target, reason, comment }: CreateReportRequest,
+    @Body() body: CreateReportRequest,
     @User() { sub: userId }: JwtPayload,
   ) {
-    return await this.fileReport.execute({ target, reason, comment }, userId);
+    const report = await this.fileReport.execute(body, userId);
+
+    return { id: report.id };
   }
 }

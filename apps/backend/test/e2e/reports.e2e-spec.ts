@@ -90,6 +90,13 @@ describe('POST /api/v1/reports (e2e)', () => {
     await report(body).expect(409);
   });
 
+  it('rejects a request without a token', async () => {
+    await request(app.getHttpServer())
+      .post('/api/v1/reports')
+      .send({ target: { type: 'pet', id: petId }, reason: 'other' })
+      .expect(401);
+  });
+
   it('rejects an unknown reason', async () => {
     await report({
       target: { type: 'pet', id: petId },
