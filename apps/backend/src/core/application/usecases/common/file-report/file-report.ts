@@ -21,6 +21,7 @@ import { EMAIL_SERVICE, EmailService } from '../../../services/email.service';
 export const MODERATION_INBOX = 'moderation@animavita.pet';
 
 type DescribedTarget = {
+  id: string;
   name: string;
   lines: string[];
 };
@@ -53,21 +54,21 @@ export default class FileReport {
       throw new NotFoundError('User not found');
     }
 
+    const target =
+      input.target.type === 'pet'
+        ? await this.findReportablePet(reporter, input.target.id)
+        : await this.findReportableUser(input.target.id);
+
     const report = Report.create({
-      reporterId,
-      target: input.target,
+      reporterId: reporter.id,
+      target: { type: input.target.type, id: target.id },
       reason: input.reason,
       comment: input.comment,
     });
 
-    const target =
-      report.target.type === 'pet'
-        ? await this.findReportablePet(reporter, report.target.id)
-        : await this.findReportableUser(report.target.id);
-
     if (
       await this.reportRepository.getByReporterAndTarget(
-        reporterId,
+        report.reporterId,
         report.target,
       )
     ) {
@@ -76,7 +77,7 @@ export default class FileReport {
 
     const stored = await this.reportRepository.store(report);
 
-    await this.notifyModeration(stored, reporter, target);
+    void this.notifyModeration(stored, reporter, target);
 
     return stored;
   }
@@ -98,6 +99,7 @@ export default class FileReport {
     const owner = await this.userRepository.getById(pet.ownerId);
 
     return {
+      id: pet.id,
       name: pet.name,
       lines: [
         `Target: Pet ${pet.name} (${pet.id})`,
@@ -118,6 +120,7 @@ export default class FileReport {
     }
 
     return {
+      id: user.id,
       name: user.name,
       lines: [`Target: User ${describeUser(user)}`],
     };
@@ -129,11 +132,12 @@ export default class FileReport {
     target: DescribedTarget,
   ) {
     const kind = report.target.type === 'pet' ? 'Pet' : 'User';
+    const name = target.name.replace(/[\r\n]+/g, ' ');
 
     try {
       await this.emailService.send({
         to: MODERATION_INBOX,
-        subject: `[Report] ${report.reason} — ${kind} ${target.name}`,
+        subject: `[Report] ${report.reason} — ${kind} ${name}`,
         text: [
           `Report: ${report.id}`,
           `Date: ${report.createdAt.toISOString()}`,

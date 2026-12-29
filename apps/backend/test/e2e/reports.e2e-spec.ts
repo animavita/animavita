@@ -97,6 +97,14 @@ describe('POST /api/v1/reports (e2e)', () => {
       .expect(401);
   });
 
+  it('rejects a comment that is not text', async () => {
+    await report({
+      target: { type: 'pet', id: petId },
+      reason: 'other',
+      comment: 123,
+    }).expect(422);
+  });
+
   it('rejects an unknown reason', async () => {
     await report({
       target: { type: 'pet', id: petId },

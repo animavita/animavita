@@ -84,6 +84,10 @@ export class Report {
   }
 
   private set comment(comment: string | null | undefined) {
+    if (comment != null && typeof comment !== 'string') {
+      throw new EntityError('A report comment must be text');
+    }
+
     const trimmed = comment?.trim();
 
     if (trimmed && trimmed.length > REPORT_COMMENT_MAX_LENGTH) {

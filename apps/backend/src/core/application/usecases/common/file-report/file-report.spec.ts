@@ -201,6 +201,20 @@ describe('FileReport', () => {
       ).toBe(true);
     });
 
+    it('rejects a user reporting themselves with their id in uppercase', async () => {
+      const adopterId = await createUser('adopter', 'adopter@test.com');
+
+      await expect(
+        fileReport.execute(
+          {
+            target: { type: 'user', id: adopterId.toUpperCase() },
+            reason: 'other',
+          },
+          adopterId,
+        ),
+      ).rejects.toThrow(EntityError);
+    });
+
     it('is forbidden once the user deleted their account', async () => {
       const { ownerId, adopterId } = await createRequest();
       const adopter = await userRepository.getById(adopterId);
@@ -230,6 +244,51 @@ describe('FileReport', () => {
     );
     expect(await reportedPetIds(adopterId)).toEqual([petId]);
     expect(emailService.send).toHaveBeenCalledTimes(1);
+  });
+
+  it('is a conflict to report the same pet again with its id in uppercase', async () => {
+    const { petId } = await createOwnerWithPet();
+    const adopterId = await createUser('adopter', 'adopter@test.com');
+    await fileReport.execute(
+      { target: { type: 'pet', id: petId }, reason: 'other' },
+      adopterId,
+    );
+
+    await expect(
+      fileReport.execute(
+        { target: { type: 'pet', id: petId.toUpperCase() }, reason: 'other' },
+        adopterId,
+      ),
+    ).rejects.toThrow(ConflictError);
+  });
+
+  it('keeps line breaks in the name out of the email subject', async () => {
+    const ownerId = await createUser('owner', 'owner@test.com');
+    const { id: petId } = await postPetForAdoption.execute(
+      adoptionFactory.build({ name: 'Rex\r\nBcc: someone' }),
+      ownerId,
+    );
+    const adopterId = await createUser('adopter', 'adopter@test.com');
+
+    await fileReport.execute(
+      { target: { type: 'pet', id: petId }, reason: 'other' },
+      adopterId,
+    );
+
+    expect(sentEmail().subject).toBe('[Report] other — Pet Rex Bcc: someone');
+  });
+
+  it('does not wait for the email before answering', async () => {
+    const { petId } = await createOwnerWithPet();
+    const adopterId = await createUser('adopter', 'adopter@test.com');
+    emailService.send.mockReturnValue(new Promise(() => undefined));
+
+    await fileReport.execute(
+      { target: { type: 'pet', id: petId }, reason: 'other' },
+      adopterId,
+    );
+
+    expect(await isReported(adopterId, { type: 'pet', id: petId })).toBe(true);
   });
 
   it('keeps the report when the email fails', async () => {
