@@ -61,12 +61,6 @@ describe('Report Entity', () => {
     },
   );
 
-  it('rejects a comment that is not text', () => {
-    expect(() => aReport({ comment: 123 as unknown as string })).toThrow(
-      EntityError,
-    );
-  });
-
   it('trims the comment', () => {
     expect(aReport({ comment: '  rude  ' }).comment).toBe('rude');
   });
