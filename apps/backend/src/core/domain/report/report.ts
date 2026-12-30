@@ -56,6 +56,10 @@ export class Report {
       throw new EntityError('A report needs a pet or a user to report');
     }
 
+    if (target.type === 'user' && target.id === this.reporterId) {
+      throw new EntityError('You cannot report yourself');
+    }
+
     this._target = { type: target.type, id: target.id };
   }
 

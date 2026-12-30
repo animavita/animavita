@@ -48,6 +48,12 @@ describe('Report Entity', () => {
     );
   });
 
+  it('rejects a user reporting themselves', () => {
+    expect(() =>
+      aReport({ target: { type: 'user', id: 'adopter-1' } }),
+    ).toThrow(EntityError);
+  });
+
   it.each([undefined, null, '', '   '])(
     'stores no comment when given %p',
     (comment) => {
