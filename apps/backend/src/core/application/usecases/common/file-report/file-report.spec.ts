@@ -1,4 +1,4 @@
-import { INestApplication } from '@nestjs/common';
+import { INestApplication, Logger } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import {
   closeInMongodConnection,
@@ -295,6 +295,9 @@ describe('FileReport', () => {
     const { petId } = await createOwnerWithPet();
     const adopterId = await createUser('adopter', 'adopter@test.com');
     emailService.send.mockRejectedValue(new Error('Resend is down'));
+    const logError = jest
+      .spyOn(Logger.prototype, 'error')
+      .mockImplementation(() => undefined);
 
     await fileReport.execute(
       { target: { type: 'pet', id: petId }, reason: 'other' },
@@ -302,6 +305,11 @@ describe('FileReport', () => {
     );
 
     expect(await isReported(adopterId, { type: 'pet', id: petId })).toBe(true);
+    expect(logError).toHaveBeenCalledWith(
+      expect.stringContaining('moderation email failed'),
+      expect.stringContaining('Resend is down'),
+    );
+    logError.mockRestore();
   });
 
   it('rejects an unknown reason without storing or emailing', async () => {
