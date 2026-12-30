@@ -1,5 +1,5 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import React, { forwardRef, useEffect, useImperativeHandle, useMemo, useRef } from 'react';
+import { forwardRef, ReactNode, useEffect, useImperativeHandle, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Dimensions, Image, StyleSheet, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
@@ -25,7 +25,7 @@ type TinderCardProps = {
   isActive: boolean;
   swipeProgress: SharedValue<number>;
   onSwipeComplete: (direction: 'left' | 'right', isGesture: boolean) => void;
-  actions?: React.ReactNode;
+  actions?: ReactNode;
 };
 
 export type TinderCardRef = {

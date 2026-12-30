@@ -1,7 +1,7 @@
-import { CreateReportRequest } from '@animavita/types';
+import { CreateReportRequest, CreateReportResponse } from '@animavita/types';
 
 import client from './http-client';
 
 export const createReport = (report: CreateReportRequest) => {
-  return client.post<{ id: string }>('/reports', report);
+  return client.post<CreateReportResponse>('/reports', report);
 };

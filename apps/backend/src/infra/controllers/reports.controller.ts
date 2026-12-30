@@ -1,3 +1,4 @@
+import { CreateReportResponse } from '@animavita/types';
 import {
   Body,
   Controller,
@@ -22,7 +23,7 @@ export class ReportsController {
   async create(
     @Body() body: CreateReportDto,
     @User() { sub: userId }: JwtPayload,
-  ) {
+  ): Promise<CreateReportResponse> {
     const report = await this.fileReport.execute(body, userId);
 
     return { id: report.id };

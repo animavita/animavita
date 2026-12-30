@@ -279,7 +279,11 @@ describe('AdoptionRequestDetail (Adopter)', () => {
       await user.press(screen.getByText('Enviar denúncia'));
 
       await waitFor(() =>
-        expect(body).toEqual({ target: { type: 'user', id: 'owner1' }, reason: 'fake_or_scam' })
+        expect(body).toEqual({
+          target: { type: 'user', id: 'owner1' },
+          reason: 'fake_or_scam',
+          comment: '',
+        })
       );
     });
   });

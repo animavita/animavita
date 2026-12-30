@@ -6,10 +6,10 @@ import useLocale from '@/hooks/use-locale';
 import { createReport } from '@/services/reports';
 
 type UseReportProps = {
-  onDone?: () => void;
+  onDone: () => void;
 };
 
-export const useReport = ({ onDone }: UseReportProps = {}) => {
+export const useReport = ({ onDone }: UseReportProps) => {
   const { t } = useLocale();
   const toast = useToast();
 
@@ -20,12 +20,12 @@ export const useReport = ({ onDone }: UseReportProps = {}) => {
     mutationFn: createReport,
     onSuccess: () => {
       notify('REPORT.SENT');
-      onDone?.();
+      onDone();
     },
     onError: (error) => {
       if (isAxiosError(error) && error.response?.status === 409) {
         notify('REPORT.ALREADY_REPORTED');
-        onDone?.();
+        onDone();
         return;
       }
 

@@ -260,7 +260,11 @@ describe('PetsTab', () => {
             expect.objectContaining({ title: 'Denúncia enviada. Obrigado por avisar.' })
           )
         );
-        expect(body).toEqual({ target: { type: 'pet', id: mittens.id }, reason: 'fake_or_scam' });
+        expect(body).toEqual({
+          target: { type: 'pet', id: mittens.id },
+          reason: 'fake_or_scam',
+          comment: '',
+        });
         await waitFor(() => expect(screen.queryByText('Mittens')).not.toBeOnTheScreen());
       });
 

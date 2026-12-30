@@ -24,7 +24,7 @@ type ReportTarget = CreateReportRequest['target'];
 type ReportSheetProps = {
   target: ReportTarget | null;
   onClose: () => void;
-  onReported?: (targetId: string) => void;
+  onReported?: () => void;
 };
 
 export const ReportSheet = ({ target, onClose, onReported }: ReportSheetProps) => (
@@ -48,13 +48,13 @@ const ReportFormContent = ({
   });
   const { report, isReporting } = useReport({
     onDone: () => {
-      onReported?.(target.id);
+      onReported?.();
       onClose();
     },
   });
 
-  const submit = ({ reason, comment }: ReportForm) => {
-    report({ target, reason, comment: comment || undefined });
+  const submit = (values: ReportForm) => {
+    report({ target, ...values });
   };
 
   return (

@@ -19,3 +19,7 @@ export type CreateReportRequest = {
   reason: ReportReasonType;
   comment?: string;
 };
+
+export type CreateReportResponse = {
+  id: string;
+};
