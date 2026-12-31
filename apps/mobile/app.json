@@ -39,7 +39,14 @@
       [
         "expo-location",
         {
-          "locationAlwaysAndWhenInUsePermission": "Allow animavita to use your location."
+          "locationWhenInUsePermission": "Allow animavita to use your location."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": false,
+          "microphonePermission": false
         }
       ]
     ]
