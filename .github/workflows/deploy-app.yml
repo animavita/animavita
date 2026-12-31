@@ -9,6 +9,10 @@ on:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    environment: staging
+    env:
+      APP_ENV: staging
+      EXPO_PUBLIC_POSTHOG_API_KEY: ${{ secrets.EXPO_PUBLIC_POSTHOG_API_KEY }}
     steps:
     - uses: actions/checkout@v2
 
@@ -18,6 +22,7 @@ jobs:
     - name: Set up ruby env
       uses: ruby/setup-ruby@v1
       with:
+        ruby-version: '3.3'
         working-directory: apps/mobile
         bundler-cache: true
 
