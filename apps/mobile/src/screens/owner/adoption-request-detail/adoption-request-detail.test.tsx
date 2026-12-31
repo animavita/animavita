@@ -323,4 +323,45 @@ describe('AdoptionRequestDetail (Owner)', () => {
       expect(screen.queryByText('John Doe')).not.toBeOnTheScreen();
     });
   });
+
+  describe('reporting the adopter', () => {
+    const route = { params: { request: mockPendingRequest } };
+
+    it('sends a report about the adopter with the chosen reason and comment', async () => {
+      let body: unknown;
+      server.use(
+        http.post('*/api/v1/reports', async ({ request }) => {
+          body = await request.json();
+          return HttpResponse.json({ id: 'report1' }, { status: 201 });
+        })
+      );
+      const { user } = renderWithProviders(<AdoptionRequestDetail route={route} />);
+
+      await user.press(screen.getByLabelText('Mais ações'));
+      await user.press(await screen.findByText('Denunciar'));
+      await user.press(await screen.findByText('Comportamento ofensivo'));
+      await user.type(screen.getByLabelText('Comentário (opcional)'), 'Me xingou');
+      await user.press(screen.getByText('Enviar denúncia'));
+
+      await waitFor(() =>
+        expect(body).toEqual({
+          target: { type: 'user', id: 'adopter1' },
+          reason: 'offensive_behaviour',
+          comment: 'Me xingou',
+        })
+      );
+    });
+
+    it('is not offered once the adopter deleted their account', () => {
+      const request: AdoptionRequestResponse = {
+        ...mockPendingRequest,
+        contactShared: false,
+        adopter: { ...mockPendingRequest.adopter, deleted: true },
+      };
+
+      renderWithProviders(<AdoptionRequestDetail route={{ params: { request } }} />);
+
+      expect(screen.queryByLabelText('Mais ações')).not.toBeOnTheScreen();
+    });
+  });
 });

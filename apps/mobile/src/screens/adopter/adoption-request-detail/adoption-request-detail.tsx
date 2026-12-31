@@ -4,6 +4,7 @@ import { Box, Button, HStack, Icon, Text, VStack, Badge, Divider } from 'native-
 import { useTranslation } from 'react-i18next';
 
 import PageDelimiter from '@/components/delimiter/delimiter';
+import { ReportUserMenu } from '@/components/report-user-menu/report-user-menu';
 import SafeArea from '@/components/safe-area/safe-area';
 import Topbar from '@/components/topbar/topbar';
 import { useCancelAdoptionRequest } from '@/hooks/use-cancel-adoption-request/use-cancel-adoption-request';
@@ -46,7 +47,7 @@ export const AdoptionRequestDetail = ({ route }: AdoptionRequestDetailProps) => 
   return (
     <SafeArea>
       <PageDelimiter flex={1}>
-        <Topbar />
+        <Topbar right={<ReportUserMenu user={request.pet.owner} />} />
         <VStack space={4} mt={4}>
           <Box bg="white" borderRadius="xl" shadow={2} p={4}>
             <HStack justifyContent="space-between" alignItems="center" mb={4}>
