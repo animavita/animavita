@@ -3,16 +3,10 @@ default_platform(:android)
 platform :android do
   desc "Deploy a new version to the Google Play Internal Testing"
   lane :beta do
-      # Grab the latest build number from the Play Store
-      previous_build_number = google_play_track_version_codes(
-        track: "internal",
-        json_key: ENV["ANDROID_JSON_KEY_FILE"]
-      )[0]
-
-      # Increment the build number
+      # Google Play never accepts a version code twice, even from another track or a deleted draft
       increment_version_code(
         gradle_file_path: "#{Dir.pwd}/../android/app/build.gradle",
-        version_code: previous_build_number + 1
+        version_code: 1000 + Integer(ENV.fetch("GITHUB_RUN_NUMBER"))
       )
 
       gradle(task: 'clean', project_dir: './android')
