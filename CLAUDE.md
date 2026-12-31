@@ -44,7 +44,7 @@ docker-compose exec backend pnpm seed      # seed data (safe to re-run)
 pnpm mobile start                          # Expo
 ```
 
-Seeded accounts: `owner@email.com` and `adopter@email.com`, both `Password123`, plus 5 pets owned by the owner. Use these instead of registering new users.
+Seeded accounts: `owner@email.com` and `adopter@email.com`, both `Password123`, plus 6 pets owned by the owner. Use these instead of registering new users.
 
 `apps/mobile/.env` defaults to `APP_ENV=staging`, which points at the hosted staging backend. Set `APP_ENV=dev` to use your local one.
 

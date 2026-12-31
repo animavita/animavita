@@ -13,6 +13,10 @@ import { userFactory } from '../../../../../../test/factories/user';
 import CancelAdoptionRequest from '../../adopter/cancel-adoption-request/cancel-adoption-request';
 import CompleteSignUp from '../../common/complete-sign-up/complete-sign-up';
 import { UserType } from '@animavita/types';
+import { Pet } from '../../../../domain/pet/pet';
+import PetRepository, {
+  PET_REPOSITORY,
+} from '../../../repositories/pet.repository';
 
 const owner1 = userFactory.build({
   location: {
@@ -45,6 +49,7 @@ describe.only('FindNearestPets', () => {
   let cancelAdoptionRequest: CancelAdoptionRequest;
   let completeSignUp: CompleteSignUp;
   let userService: UserService;
+  let petRepository: PetRepository;
 
   const createOwner = async (user: UserType) => {
     const created = await userService.create(user);
@@ -84,6 +89,7 @@ describe.only('FindNearestPets', () => {
       CancelAdoptionRequest,
     );
     completeSignUp = fixture.get<CompleteSignUp>(CompleteSignUp);
+    petRepository = fixture.get<PetRepository>(PET_REPOSITORY);
 
     await app.init();
   });
@@ -92,10 +98,11 @@ describe.only('FindNearestPets', () => {
     const availablePet1 = petFactory.build();
     const availablePet2 = petFactory.build();
     const availablePet3 = petFactory.build();
+    let owner1Id: string;
     let adopterId: string;
 
     beforeEach(async () => {
-      const owner1Id = await createOwner(owner1);
+      owner1Id = await createOwner(owner1);
       const owner2Id = await createOwner(owner2);
       adopterId = await createAdopter(adopter);
 
@@ -195,6 +202,25 @@ describe.only('FindNearestPets', () => {
         expect(pets.length).toBe(2);
         expect(pets.find((p) => p.id === petToRequest.id)).toBeUndefined();
       });
+    });
+
+    it('leaves out adopted pets', async () => {
+      await petRepository.store(
+        Pet.create({
+          ...petFactory.build(),
+          ownerId: owner1Id,
+          location: owner1.location,
+          status: 'adopted',
+        }),
+      );
+
+      const pets = await findNearestPets.execute({ radius: 2, adopterId });
+
+      expect(pets.map((p) => p.name)).toEqual([
+        availablePet1.name,
+        availablePet2.name,
+        availablePet3.name,
+      ]);
     });
   });
 

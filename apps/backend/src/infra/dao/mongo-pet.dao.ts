@@ -32,6 +32,8 @@ export class MongoPetDAO implements PetDao {
           },
         },
       })
+      .where('status')
+      .equals('available')
       .where('user')
       .ne(adopterId);
 
@@ -58,6 +60,7 @@ export class MongoPetDAO implements PetDao {
       photos: document.photos,
       size: document.size,
       type: document.type,
+      status: document.status,
       user: {
         id: document.user._id.toString(),
         name: document.user.name,
@@ -84,6 +87,7 @@ export class MongoPetDAO implements PetDao {
       photos: document.photos,
       size: document.size,
       type: document.type,
+      status: document.status,
     }));
   }
 }
